@@ -8,6 +8,8 @@ struct DetailScreen: View {
     let id: Int64
     @Environment(VaultModel.self) private var kasa
     @State private var kayit: DecryptedEntry?
+    /// Kaydın kendi ikonu, çözülmüş; okunamıyorsa ya da yoksa nil.
+    @State private var ikonResmi: CGImage?
     @State private var duzenle = false
 
     struct Field: Identifiable {
@@ -87,13 +89,18 @@ struct DetailScreen: View {
         .onAppear(perform: yenile)
     }
 
-    private func yenile() { kayit = kasa.load(id: id) }
+    private func yenile() {
+        kayit = kasa.load(id: id)
+        ikonResmi = kayit.flatMap { ikonGoruntusu($0.data.icon) }
+    }
 
-    /// Başlıkta kurum logosu ve başlık (Android: TopAppBar'daki BrandBadge).
+    /// Başlıkta kendi ikonu ya da kurum logosu ve başlık (Android: TopAppBar'daki
+    /// rozet). Okunamayan ikonda logo kuralı geçerli.
     @ViewBuilder private var baslikSatiri: some View {
         if let k = kayit {
             HStack(spacing: 8) {
-                if let b = marka(k) { BrandBadge(brand: b, size: 26) }
+                if let ikonResmi { OzelIkonRozeti(resim: ikonResmi, size: 26) }
+                else if let b = marka(k) { BrandBadge(brand: b, size: 26) }
                 Text(k.title).font(.headline).foregroundStyle(Theme.onSurface).lineLimit(1)
             }
         }
