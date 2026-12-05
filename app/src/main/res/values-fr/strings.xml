@@ -200,6 +200,7 @@
     <string name="home_import_text">Importer depuis du texte</string>
     <string name="home_add_cd">Ajouter</string>
     <string name="home_search_hint">Rechercher des entrées</string>
+    <string name="home_search_clear_cd">Effacer la recherche</string>
     <string name="home_manage_tags_cd">Gérer les étiquettes</string>
     <string name="home_empty_vault">Ton coffre est prêt — ajoute ta première entrée avec le + en bas à droite.</string>
     <string name="home_entry_unreadable">Entrée impossible à ouvrir</string>

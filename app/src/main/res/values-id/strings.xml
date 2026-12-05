@@ -200,6 +200,7 @@
     <string name="home_import_text">Impor dari teks</string>
     <string name="home_add_cd">Tambah</string>
     <string name="home_search_hint">Cari entri</string>
+    <string name="home_search_clear_cd">Hapus pencarian</string>
     <string name="home_manage_tags_cd">Kelola label</string>
     <string name="home_empty_vault">Brankasmu siap — tambahkan entri pertama dengan tombol + di kanan bawah.</string>
     <string name="home_entry_unreadable">Entri yang tidak bisa dibuka</string>

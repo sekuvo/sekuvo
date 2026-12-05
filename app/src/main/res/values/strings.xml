@@ -207,6 +207,7 @@
     <string name="home_import_text">Import from text</string>
     <string name="home_add_cd">Add</string>
     <string name="home_search_hint">Search entries</string>
+    <string name="home_search_clear_cd">Clear search</string>
     <string name="home_manage_tags_cd">Manage tags</string>
     <string name="home_empty_vault">Your vault is ready — add your first entry with the + at the bottom right.</string>
     <string name="home_entry_unreadable">Entry that cannot be opened</string>

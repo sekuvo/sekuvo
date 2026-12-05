@@ -76,6 +76,9 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
      */
     var acilacakEkran: Any? = null
 
+    /** Ana listenin arama ve süzgeçleri; kayda gidip dönünce korunur, kilitte silinir. */
+    val liste = ListeDurumu()
+
     var lockState by mutableStateOf(
         when {
             !keyManager.isInitialized -> LockState.NEEDS_SETUP
@@ -260,6 +263,8 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Oturum kapandıysa arayüzü de kilitle; kurulum/PIN durumları korunur. */
     private fun kilitliyeDus() {
+        // Arama metni kaydın adını ele verebilir: kilitte bellekte kalmasın.
+        liste.temizle()
         if (lockState == LockState.UNLOCKED) lockState = LockState.LOCKED
         if (lockState == LockState.NEEDS_PIN && pendingInner != null) {
             pendingInner = null

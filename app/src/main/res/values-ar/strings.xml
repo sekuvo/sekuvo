@@ -200,6 +200,7 @@
     <string name="home_import_text">استيراد من نص</string>
     <string name="home_add_cd">إضافة</string>
     <string name="home_search_hint">البحث في المدخلات</string>
+    <string name="home_search_clear_cd">مسح البحث</string>
     <string name="home_manage_tags_cd">إدارة الوسوم</string>
     <string name="home_empty_vault">خزنتك جاهزة — أضف أول مدخلاتك بالضغط على + أسفل اليمين.</string>
     <string name="home_entry_unreadable">مدخل يتعذّر فتحه</string>

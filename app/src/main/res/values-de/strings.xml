@@ -200,6 +200,7 @@
     <string name="home_import_text">Aus Text importieren</string>
     <string name="home_add_cd">Hinzufügen</string>
     <string name="home_search_hint">Einträge suchen</string>
+    <string name="home_search_clear_cd">Suche löschen</string>
     <string name="home_manage_tags_cd">Tags verwalten</string>
     <string name="home_empty_vault">Dein Tresor ist bereit — füge deinen ersten Eintrag mit + unten rechts hinzu.</string>
     <string name="home_entry_unreadable">Eintrag lässt sich nicht öffnen</string>

@@ -77,6 +77,7 @@ class VaultImeService : InputMethodService() {
                     selected = null
                     entries = emptyList()
                     locked = true
+                    kilittenKalanAramayiSil()
                     if (isInputViewShown) {
                         render()
                         refresh()
@@ -113,8 +114,26 @@ class VaultImeService : InputMethodService() {
     private lateinit var searchRow: LinearLayout
     private lateinit var searchLabel: TextView
     private lateinit var keyGrid: LinearLayout
+    /** Arama tuş ızgarası açık mı (aramanın kendisi [query]'de). */
     private var searching: Boolean = false
+
+    /**
+     * Arama metni bir alan bitip yenisi başlayınca ve klavye kapanıp açılınca
+     * KORUNUR (kullanıcı isteği): formda kullanıcı adını yazıp parola alanına
+     * geçen kullanıcı aynı kaydı yeniden aramak zorunda kalıyordu. Yalnız ✕
+     * ya da silerek temizlenir; bir de kasa kilitlenince ([aramaNesli]).
+     * Bellekte durur, hiçbir yere yazılmaz.
+     */
     private var query: String = ""
+
+    /**
+     * [query] son yazıldığında geçerli olan kilit nesli
+     * ([VaultSession.generation]). Ekran her kapandığında kilit çağrılır ve
+     * nesil artar, kasa zaten kilitliyken bile: arada ekran kapandıysa arama
+     * silinir ([kilittenKalanAramayiSil]). Aranan metin bir kaydın adını ele
+     * verebilir; telefonu sonra eline alan onu klavyede görmemeli.
+     */
+    private var aramaNesli: Int = 0
     private lateinit var scroll: ScrollView
 
 
@@ -195,6 +214,8 @@ class VaultImeService : InputMethodService() {
             textSize = 15f
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
+        // Tuşlar kapalıyken arama metnine dokunmak onları yeniden açar.
+        searchLabel.setOnClickListener { if (!searching) toggleSearch() }
         searchRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -203,7 +224,7 @@ class VaultImeService : InputMethodService() {
             setPadding(dp(12), dp(6), dp(6), dp(6))
             addView(searchLabel)
             addView(repeatingButton("⌫") { backspaceQuery(); haptic() })
-            addView(flatButton("✕") { toggleSearch() })
+            addView(flatButton("✕") { clearSearch() })
         }
         root.addView(searchRow, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
@@ -240,8 +261,11 @@ class VaultImeService : InputMethodService() {
         uygulananDil = simdikiDil
         uygulananGece = simdikiGece
         selected = null
+        // Arama korunur, yalnız tuş ızgarası kapanır: yeni alanda sıradaki iş
+        // sonuçlardan kaydı seçmek. Arama doluysa satırı (metin, ⌫, ✕)
+        // görünür kalır; ekran arada kapandıysa arama silinir.
         searching = false
-        query = ""
+        kilittenKalanAramayiSil()
         applySearchVisibility()
         refresh()
     }
@@ -253,6 +277,7 @@ class VaultImeService : InputMethodService() {
      */
     override fun onWindowShown() {
         super.onWindowShown()
+        kilittenKalanAramayiSil()
         // onStartInputView az önce tazelediyse ikinci çözme gereksiz.
         if (SystemClock.uptimeMillis() - sonTazeleme > 300) refresh()
     }
@@ -405,22 +430,62 @@ class VaultImeService : InputMethodService() {
 
     // --- Arama tuşları ---------------------------------------------------
 
+    /**
+     * 🔍 yalnız tuş ızgarasını açıp kapatır, aramayı SİLMEZ. Arama doluyken
+     * kapatılırsa satırı görünür kalır: liste neye göre süzülüyor hep
+     * görünsün. Silmenin yolu ✕ ([clearSearch]) ya da ⌫.
+     */
     private fun toggleSearch() {
         searching = !searching
-        query = ""
         applySearchVisibility()
         render()
     }
 
+    /** ✕: aramayı siler, satırı ve tuşları kapatır. */
+    private fun clearSearch() {
+        query = ""
+        searching = false
+        applySearchVisibility()
+        render()
+    }
+
+    /** Arama yazıldığından beri kasa kilitlendiyse (ekran kapandıysa) aramayı sil. */
+    private fun kilittenKalanAramayiSil() {
+        if (query.isNotEmpty() && aramaNesli != VaultSession.generation) {
+            query = ""
+            searching = false
+        }
+    }
+
     private fun applySearchVisibility() {
-        val visible = searching && selected == null
-        searchRow.visibility = if (visible) View.VISIBLE else View.GONE
-        keyGrid.visibility = if (visible) View.VISIBLE else View.GONE
+        // Satır arama doluyken de görünür (süzgecin kendisi ve ✕ orada);
+        // tuşlar yalnız 🔍 açıkken. Kayıt seçiliyken ikisi de gizlenir.
+        val satir = selected == null && (searching || query.isNotEmpty())
+        val tuslar = selected == null && searching
+        searchRow.visibility = if (satir) View.VISIBLE else View.GONE
+        keyGrid.visibility = if (tuslar) View.VISIBLE else View.GONE
         scroll.layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
-            if (visible) dp(120) else dp(220)
+            when {
+                tuslar -> dp(120)
+                // Yalnız satır varken klavye düz listeyle aynı boyda kalsın.
+                satir -> dp(220) - searchRowHeight()
+                else -> dp(220)
+            }
         )
         updateSearchLabel()
+    }
+
+    /** Arama satırının kapladığı yükseklik (kenar boşlukları dahil). */
+    private fun searchRowHeight(): Int {
+        if (searchRow.height == 0) {
+            searchRow.measure(
+                View.MeasureSpec.makeMeasureSpec(resources.displayMetrics.widthPixels, View.MeasureSpec.AT_MOST),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+            )
+        }
+        val yukseklik = if (searchRow.height > 0) searchRow.height else searchRow.measuredHeight
+        return yukseklik + dp(8)
     }
 
     private fun updateSearchLabel() {
@@ -430,6 +495,7 @@ class VaultImeService : InputMethodService() {
 
     private fun appendToQuery(ch: String) {
         query += ch
+        aramaNesli = VaultSession.generation
         updateSearchLabel()
         render()
     }

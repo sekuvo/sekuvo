@@ -200,6 +200,7 @@
     <string name="home_import_text">テキストからインポート</string>
     <string name="home_add_cd">追加</string>
     <string name="home_search_hint">アイテムを検索</string>
+    <string name="home_search_clear_cd">検索をクリア</string>
     <string name="home_manage_tags_cd">タグを管理</string>
     <string name="home_empty_vault">保管庫の準備ができました — 右下の+で最初のアイテムを追加してください。</string>
     <string name="home_entry_unreadable">開けないアイテム</string>

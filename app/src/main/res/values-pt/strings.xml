@@ -200,6 +200,7 @@
     <string name="home_import_text">Importar de texto</string>
     <string name="home_add_cd">Adicionar</string>
     <string name="home_search_hint">Pesquisar itens</string>
+    <string name="home_search_clear_cd">Limpar pesquisa</string>
     <string name="home_manage_tags_cd">Gerenciar etiquetas</string>
     <string name="home_empty_vault">Seu cofre está pronto — adicione o primeiro item com o + no canto inferior direito.</string>
     <string name="home_entry_unreadable">Item que não pode ser aberto</string>

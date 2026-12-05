@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Note
 import androidx.compose.material.icons.automirrored.filled.Sort
@@ -33,6 +34,7 @@ import androidx.compose.material.icons.filled.DataObject
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.Lock
@@ -56,10 +58,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -74,6 +76,7 @@ import com.afgover.vault.data.NoteKind
 import com.afgover.vault.data.EntrySort
 import com.afgover.vault.data.priorityKey
 import com.afgover.vault.data.EntryType
+import com.afgover.vault.ui.LockState
 import com.afgover.vault.ui.VaultViewModel
 import androidx.compose.ui.res.stringResource
 import com.afgover.vault.R
@@ -171,11 +174,25 @@ fun HomeScreen(
     val entriesLoaded by viewModel.entriesLoaded.collectAsState()
     val markalar by viewModel.brands.collectAsState()
     val tags by viewModel.tags.collectAsState()
-    var query by remember { mutableStateOf("") }
+    // Arama, süzgeçler ve kaydırma konumu ViewModel'de: kayda gidip dönünce
+    // ekran baştan kurulsa da korunurlar, kilitte silinirler (ListeDurumu).
+    val liste = viewModel.liste
+    val query = liste.arama
+    val filterType = liste.tur
+    val filterTagIds = liste.etiketler
+    val listeKonumu = rememberLazyListState(liste.ilkSatir, liste.ilkSatirPayi)
+    DisposableEffect(listeKonumu) {
+        onDispose {
+            // Kilitlenirken ekran kapanıyorsa konum geri yazılmaz: kilit onu az
+            // önce sildi ve kasa yeniden açılınca liste baştan başlamalı.
+            if (viewModel.lockState == LockState.UNLOCKED) {
+                liste.ilkSatir = listeKonumu.firstVisibleItemIndex
+                liste.ilkSatirPayi = listeKonumu.firstVisibleItemScrollOffset
+            }
+        }
+    }
     var addMenuOpen by remember { mutableStateOf(false) }
     var showGenerator by remember { mutableStateOf(false) }
-    var filterType by remember { mutableStateOf<EntryType?>(null) }
-    val filterTagIds = remember { mutableStateListOf<Long>() }
     var manageTags by remember { mutableStateOf(false) }
     var showPasteImport by remember { mutableStateOf(false) }
     var qrTarama by remember { mutableStateOf(false) }
@@ -361,9 +378,20 @@ fun HomeScreen(
         ) {
             OutlinedTextField(
                 value = query,
-                onValueChange = { query = it },
+                onValueChange = { liste.arama = it },
                 placeholder = { Text(stringResource(R.string.home_search_hint)) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                // Arama kalıcı olduğu için tek dokunuşla silinebilmeli.
+                trailingIcon = if (query.isEmpty()) null else {
+                    {
+                        IconButton(onClick = { liste.arama = "" }) {
+                            Icon(
+                                Icons.Filled.Close,
+                                contentDescription = stringResource(R.string.home_search_clear_cd)
+                            )
+                        }
+                    }
+                },
                 singleLine = true,
                 shape = RoundedCornerShape(28.dp),
                 modifier = Modifier.fillMaxWidth()
@@ -383,7 +411,7 @@ fun HomeScreen(
                 EntryType.entries.forEach { t ->
                     FilterChip(
                         selected = filterType == t,
-                        onClick = { filterType = if (filterType == t) null else t },
+                        onClick = { liste.tur = if (filterType == t) null else t },
                         label = { Text(t.label()) }
                     )
                 }
@@ -443,7 +471,7 @@ fun HomeScreen(
                     )
                 }
             } else {
-                LazyColumn {
+                LazyColumn(state = listeKonumu) {
                     items(filtered, key = { it.id }) { item ->
                         Card(
                             colors = CardDefaults.cardColors(

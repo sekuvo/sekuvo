@@ -200,6 +200,7 @@
     <string name="home_import_text">متن سے درآمد کریں</string>
     <string name="home_add_cd">شامل کریں</string>
     <string name="home_search_hint">اندراجات تلاش کریں</string>
+    <string name="home_search_clear_cd">تلاش صاف کریں</string>
     <string name="home_manage_tags_cd">ٹیگز کا انتظام</string>
     <string name="home_empty_vault">آپ کا والٹ تیار ہے — نیچے دائیں طرف + دبا کر پہلا اندراج شامل کریں۔</string>
     <string name="home_entry_unreadable">اندراج جو کھل نہیں سکتا</string>
