@@ -686,4 +686,16 @@
     <string name="edit_brand_search">Tìm kiếm</string>
     <string name="edit_brand_choose">Chọn logo</string>
     <string name="edit_brand_note">Logo là nhãn hiệu của chủ sở hữu, chỉ được hiển thị để bạn nhận ra tài khoản của mình.</string>
+    <string name="edit_brand_custom">Biểu tượng của riêng bạn</string>
+    <string name="edit_brand_from_image">Thêm từ ảnh</string>
+    <string name="edit_brand_from_image_note">Được lưu mã hóa bên trong mục này. Ảnh gốc không được giữ lại.</string>
+    <string name="edit_brand_your_icons">Biểu tượng của bạn</string>
+    <string name="icon_opening">Đang mở ảnh…</string>
+    <string name="icon_crop_title">Cắt biểu tượng</string>
+    <string name="icon_crop_hint">Kéo để đặt vị trí. Chụm hai ngón tay hoặc dùng các nút để thu phóng.</string>
+    <string name="icon_crop_zoom_in">Phóng to</string>
+    <string name="icon_crop_zoom_out">Thu nhỏ</string>
+    <string name="icon_crop_use">Dùng</string>
+    <string name="icon_error_open">Không mở được ảnh này. Hãy thử JPEG hoặc PNG.</string>
+    <string name="icon_error_too_big">Ảnh này quá lớn (trên 40 MB).</string>
 </resources>

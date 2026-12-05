@@ -173,6 +173,7 @@ fun HomeScreen(
     val entries by viewModel.entries.collectAsState()
     val entriesLoaded by viewModel.entriesLoaded.collectAsState()
     val markalar by viewModel.brands.collectAsState()
+    val ikonTablosu by viewModel.ikonTablosu.collectAsState()
     val tags by viewModel.tags.collectAsState()
     // Arama, süzgeçler ve kaydırma konumu ViewModel'de: kayda gidip dönünce
     // ekran baştan kurulsa da korunurlar, kilitte silinirler (ListeDurumu).
@@ -489,8 +490,13 @@ fun HomeScreen(
                                 ),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
+                                val ozelIkon = ikonTablosu.kayitlar[item.id]
                                 val marka = markalar[item.id]?.let { Brands.byId(it) }
-                                if (marka != null) BrandBadge(marka) else TypeBadge(item.type, kind = item.noteKind)
+                                when {
+                                    ozelIkon != null -> OzelIkonRozeti(ozelIkon)
+                                    marka != null -> BrandBadge(marka)
+                                    else -> TypeBadge(item.type, kind = item.noteKind)
+                                }
                                 Spacer(Modifier.width(14.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(

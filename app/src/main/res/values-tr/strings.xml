@@ -694,4 +694,16 @@
     <string name="edit_brand_search">Ara</string>
     <string name="edit_brand_choose">Logo seç</string>
     <string name="edit_brand_note">Logolar sahiplerinin ticari markalarıdır; yalnız kendi hesaplarını tanıman için gösterilir.</string>
+    <string name="edit_brand_custom">Kendi ikonun</string>
+    <string name="edit_brand_from_image">Resimden ekle</string>
+    <string name="edit_brand_from_image_note">Bu kaydın içinde şifreli saklanır. Fotoğrafın kendisi tutulmaz.</string>
+    <string name="edit_brand_your_icons">Kendi ikonların</string>
+    <string name="icon_opening">Resim açılıyor…</string>
+    <string name="icon_crop_title">İkonu kırp</string>
+    <string name="icon_crop_hint">Sürükleyerek yerleştir; iki parmakla ya da düğmelerle yakınlaştır.</string>
+    <string name="icon_crop_zoom_in">Yakınlaştır</string>
+    <string name="icon_crop_zoom_out">Uzaklaştır</string>
+    <string name="icon_crop_use">Kullan</string>
+    <string name="icon_error_open">Bu resim açılamadı. JPEG ya da PNG dene.</string>
+    <string name="icon_error_too_big">Bu resim çok büyük (40 MB üstü).</string>
 </resources>

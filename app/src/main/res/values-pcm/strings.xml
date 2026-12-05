@@ -693,4 +693,16 @@
     <string name="edit_brand_search">Search</string>
     <string name="edit_brand_choose">Choose logo</string>
     <string name="edit_brand_note">Di logos na trademark of dia owners; we dey show dem only make you fit sabi your own accounts.</string>
+    <string name="edit_brand_custom">Your own icon</string>
+    <string name="edit_brand_from_image">Add from picture</string>
+    <string name="edit_brand_from_image_note">E dey stay encrypted inside dis entry. We no dey keep di photo itself.</string>
+    <string name="edit_brand_your_icons">Your icons</string>
+    <string name="icon_opening">Picture dey open…</string>
+    <string name="icon_crop_title">Cut di icon</string>
+    <string name="icon_crop_hint">Drag am to put am for place. Pinch or use di buttons to zoom.</string>
+    <string name="icon_crop_zoom_in">Zoom in</string>
+    <string name="icon_crop_zoom_out">Zoom out</string>
+    <string name="icon_crop_use">Use am</string>
+    <string name="icon_error_open">We no fit open dis picture. Try JPEG or PNG.</string>
+    <string name="icon_error_too_big">Dis picture too big (pass 40 MB).</string>
 </resources>

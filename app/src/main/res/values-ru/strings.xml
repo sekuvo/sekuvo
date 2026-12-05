@@ -709,4 +709,16 @@
     <string name="edit_brand_search">Поиск</string>
     <string name="edit_brand_choose">Выберите логотип</string>
     <string name="edit_brand_note">Логотипы — товарные знаки их владельцев и показываются только для того, чтобы вы узнавали свои аккаунты.</string>
+    <string name="edit_brand_custom">Свой значок</string>
+    <string name="edit_brand_from_image">Добавить из изображения</string>
+    <string name="edit_brand_from_image_note">Хранится в зашифрованном виде внутри этой записи. Само фото не сохраняется.</string>
+    <string name="edit_brand_your_icons">Ваши значки</string>
+    <string name="icon_opening">Открываем изображение…</string>
+    <string name="icon_crop_title">Обрезка значка</string>
+    <string name="icon_crop_hint">Перетащите, чтобы разместить. Сведите пальцы или используйте кнопки для масштаба.</string>
+    <string name="icon_crop_zoom_in">Увеличить</string>
+    <string name="icon_crop_zoom_out">Уменьшить</string>
+    <string name="icon_crop_use">Использовать</string>
+    <string name="icon_error_open">Не удалось открыть изображение. Попробуйте JPEG или PNG.</string>
+    <string name="icon_error_too_big">Изображение слишком большое (больше 40 МБ).</string>
 </resources>

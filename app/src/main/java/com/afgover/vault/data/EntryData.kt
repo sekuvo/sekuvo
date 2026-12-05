@@ -138,7 +138,14 @@ data class EntryData(
      * yok, ya da katalogdaki bir kimlik ([com.afgover.vault.core.Brands]).
      * Şifreli veride durur: adrese bağlı bir bilgi, veritabanına açık yazılmaz.
      */
-    val brand: String = ""
+    val brand: String = "",
+    /**
+     * Kullanıcının resimden yaptığı kendi ikonu: base64 PNG, biçimi
+     * [com.afgover.vault.ikon.IkonBicimi]; "" = yok. Doluysa logo seçiminin
+     * önüne geçer. Şifreli veride durur. Çözülemeyen bir değer (ör. daha yeni
+     * bir sürümün yazdığı) gösterilmez ama olduğu gibi korunur.
+     */
+    val icon: String = ""
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         if (username.isNotEmpty()) put("username", username)
@@ -166,6 +173,7 @@ data class EntryData(
         }
         if (passwordChangedAt > 0) put("passwordChangedAt", passwordChangedAt)
         if (brand.isNotEmpty()) put("brand", brand)
+        if (icon.isNotEmpty()) put("icon", icon)
         if (passwordHistory.isNotEmpty()) {
             put("passwordHistory", JSONArray().apply {
                 passwordHistory.forEach { eski ->
@@ -216,7 +224,8 @@ data class EntryData(
             custom = json.optJSONArray("custom").toCustomFields(),
             passwordChangedAt = json.optLong("passwordChangedAt"),
             passwordHistory = json.optJSONArray("passwordHistory").toOldPasswords(),
-            brand = json.optString("brand")
+            brand = json.optString("brand"),
+            icon = json.optString("icon")
         )
 
         private fun JSONArray?.toOldPasswords(): List<OldPassword> {

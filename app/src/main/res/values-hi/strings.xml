@@ -693,4 +693,16 @@
     <string name="edit_brand_search">खोजें</string>
     <string name="edit_brand_choose">लोगो चुनें</string>
     <string name="edit_brand_note">लोगो अपने मालिकों के ट्रेडमार्क हैं और केवल आपके अपने खातों को पहचानने में मदद के लिए दिखाए जाते हैं।</string>
+    <string name="edit_brand_custom">आपका अपना आइकन</string>
+    <string name="edit_brand_from_image">तस्वीर से जोड़ें</string>
+    <string name="edit_brand_from_image_note">इस एंट्री के अंदर एन्क्रिप्ट होकर रहता है। मूल फ़ोटो नहीं रखी जाती।</string>
+    <string name="edit_brand_your_icons">आपके आइकन</string>
+    <string name="icon_opening">तस्वीर खुल रही है…</string>
+    <string name="icon_crop_title">आइकन काटें</string>
+    <string name="icon_crop_hint">जगह तय करने के लिए खींचें। ज़ूम के लिए दो उंगलियों या बटनों का इस्तेमाल करें।</string>
+    <string name="icon_crop_zoom_in">ज़ूम इन</string>
+    <string name="icon_crop_zoom_out">ज़ूम आउट</string>
+    <string name="icon_crop_use">इस्तेमाल करें</string>
+    <string name="icon_error_open">यह तस्वीर नहीं खुल सकी। JPEG या PNG आज़माएँ।</string>
+    <string name="icon_error_too_big">यह तस्वीर बहुत बड़ी है (40 MB से ज़्यादा)।</string>
 </resources>

@@ -702,4 +702,16 @@
     <string name="edit_brand_search">Search</string>
     <string name="edit_brand_choose">Choose a logo</string>
     <string name="edit_brand_note">Logos are trademarks of their owners and are shown only to help you recognise your own accounts.</string>
+    <string name="edit_brand_custom">Your own icon</string>
+    <string name="edit_brand_from_image">Add from image</string>
+    <string name="edit_brand_from_image_note">Kept encrypted inside this entry. The photo itself is not stored.</string>
+    <string name="edit_brand_your_icons">Your icons</string>
+    <string name="icon_opening">Opening image…</string>
+    <string name="icon_crop_title">Crop icon</string>
+    <string name="icon_crop_hint">Drag to position. Pinch or use the buttons to zoom.</string>
+    <string name="icon_crop_zoom_in">Zoom in</string>
+    <string name="icon_crop_zoom_out">Zoom out</string>
+    <string name="icon_crop_use">Use</string>
+    <string name="icon_error_open">This image could not be opened. Try a JPEG or PNG.</string>
+    <string name="icon_error_too_big">This image is too large (over 40 MB).</string>
 </resources>

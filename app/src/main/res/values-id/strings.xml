@@ -687,4 +687,16 @@
     <string name="edit_brand_search">Cari</string>
     <string name="edit_brand_choose">Pilih logo</string>
     <string name="edit_brand_note">Logo adalah merek dagang pemiliknya dan hanya ditampilkan agar Anda mengenali akun Anda sendiri.</string>
+    <string name="edit_brand_custom">Ikon Anda sendiri</string>
+    <string name="edit_brand_from_image">Tambah dari gambar</string>
+    <string name="edit_brand_from_image_note">Disimpan terenkripsi di dalam entri ini. Foto aslinya tidak disimpan.</string>
+    <string name="edit_brand_your_icons">Ikon Anda</string>
+    <string name="icon_opening">Membuka gambar…</string>
+    <string name="icon_crop_title">Potong ikon</string>
+    <string name="icon_crop_hint">Seret untuk mengatur posisi. Cubit atau gunakan tombol untuk memperbesar.</string>
+    <string name="icon_crop_zoom_in">Perbesar</string>
+    <string name="icon_crop_zoom_out">Perkecil</string>
+    <string name="icon_crop_use">Gunakan</string>
+    <string name="icon_error_open">Gambar ini tidak dapat dibuka. Coba JPEG atau PNG.</string>
+    <string name="icon_error_too_big">Gambar ini terlalu besar (lebih dari 40 MB).</string>
 </resources>

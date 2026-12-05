@@ -730,4 +730,16 @@
     <string name="edit_brand_search">بحث</string>
     <string name="edit_brand_choose">اختر شعارًا</string>
     <string name="edit_brand_note">الشعارات علامات تجارية لأصحابها، وتُعرض فقط لتساعدك على تمييز حساباتك.</string>
+    <string name="edit_brand_custom">أيقونتك الخاصة</string>
+    <string name="edit_brand_from_image">إضافة من صورة</string>
+    <string name="edit_brand_from_image_note">تُحفظ مشفّرة داخل هذا المدخل، ولا تُحفظ الصورة الأصلية نفسها.</string>
+    <string name="edit_brand_your_icons">أيقوناتك</string>
+    <string name="icon_opening">جارٍ فتح الصورة…</string>
+    <string name="icon_crop_title">قص الأيقونة</string>
+    <string name="icon_crop_hint">اسحب لتحديد الموضع، واستخدم إصبعين أو الأزرار للتكبير.</string>
+    <string name="icon_crop_zoom_in">تكبير</string>
+    <string name="icon_crop_zoom_out">تصغير</string>
+    <string name="icon_crop_use">استخدام</string>
+    <string name="icon_error_open">تعذّر فتح هذه الصورة. جرّب صورة JPEG أو PNG.</string>
+    <string name="icon_error_too_big">هذه الصورة كبيرة جدًا (أكثر من 40 ميغابايت).</string>
 </resources>

@@ -16,6 +16,7 @@ import base64
 import hashlib
 import json
 import pathlib
+import struct
 import zlib
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -332,6 +333,140 @@ def main():
             {"ad": "bayrak-celisiyor", "kareler": [cok[0]] + [k.replace("|Z|", "|P|", 1) for k in cok[1:]]},
         ],
     })
+
+    yaz("ikon.json", ikon_vektorleri())
+
+
+# ── 7. Kendi ikonu (data.icon): dar PNG alt kümesi ───────────────────────────
+# Kare, kenar 16–256, 8 bit RGB (renk türü 2) ya da RGBA (6), aralıksız; yalnız
+# IHDR, IDAT (bir ya da birkaç, art arda) ve IEND. Okuyucu ham veriyi tam
+# boyunda ister ve sistem resim çözücüsüne hiç gitmez (bicim/README.md §4).
+
+PNG_IMZA = b"\x89PNG\r\n\x1a\n"
+
+
+def png_parca(tur, veri):
+    return struct.pack(">I", len(veri)) + tur + veri + struct.pack(">I", zlib.crc32(tur + veri) & 0xFFFFFFFF)
+
+
+def png_ihdr(gen, yuk, renk, bit=8, aralik=0):
+    return struct.pack(">IIBBBBB", gen, yuk, bit, renk, 0, 0, aralik)
+
+
+def png_paeth(a, b, c):
+    p = a + b - c
+    pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+    if pa <= pb and pa <= pc:
+        return a
+    return b if pb <= pc else c
+
+
+def png_suz(f, satir, onceki, bpp):
+    out = bytearray(len(satir))
+    for i, x in enumerate(satir):
+        a = satir[i - bpp] if i >= bpp else 0
+        b = onceki[i]
+        c = onceki[i - bpp] if i >= bpp else 0
+        tahmin = (0, a, b, (a + b) >> 1, png_paeth(a, b, c))[f]
+        out[i] = (x - tahmin) & 0xFF
+    return bytes(out)
+
+
+def png_ham(satirlar, bpp, suzgec):
+    """Satırları süzer: her satırın başına süzgeç türü, ardından süzülmüş baytlar."""
+    onceki = bytes(len(satirlar[0]))
+    out = bytearray()
+    for y, satir in enumerate(satirlar):
+        f = suzgec(y)
+        out.append(f)
+        out += png_suz(f, satir, onceki, bpp)
+        onceki = satir
+    return bytes(out)
+
+
+def png_dosya(ihdr, idatlar, ara=(), son=b"", iend=True):
+    b = PNG_IMZA + png_parca(b"IHDR", ihdr)
+    for tur, veri in ara:
+        b += png_parca(tur, veri)
+    for veri in idatlar:
+        b += png_parca(b"IDAT", veri)
+    if iend:
+        b += png_parca(b"IEND", b"")
+    return b + son
+
+
+def argb_ozeti(pikseller):
+    """Satır satır ARGB, her piksel A,R,G,B baytları → SHA-256 (iki platformun testi aynısını hesaplar)."""
+    return hashlib.sha256(b"".join(bytes(p) for p in pikseller)).hexdigest()
+
+
+def ikon_vektorleri():
+    def resim(kenar, fn):
+        return [[fn(x, y) for x in range(kenar)] for y in range(kenar)]
+
+    def satirlar(r, saydam):
+        return [bytes(v for (a, rr, g, bb) in satir for v in ((rr, g, bb, a) if saydam else (rr, g, bb))) for satir in r]
+
+    def gecerli(ad, kenar, fn, saydam, suzgec, bolum=1):
+        r = resim(kenar, fn)
+        bpp = 4 if saydam else 3
+        sikisik = zlib.compress(png_ham(satirlar(r, saydam), bpp, suzgec), 9)
+        adim = -(-len(sikisik) // bolum)
+        idatlar = [sikisik[i:i + adim] for i in range(0, len(sikisik), adim)]
+        dosya = png_dosya(png_ihdr(kenar, kenar, 6 if saydam else 2), idatlar)
+        return {"ad": ad, "kenar": kenar, "metin": b64(dosya),
+                "argb_sha256": argb_ozeti(p for satir in r for p in satir)}
+
+    rgba16 = lambda x, y: ((x + y) * 8, x * 16, y * 16, (x * y) % 256)
+    rgb20 = lambda x, y: (255, (x * 13 + y * 7) % 256, (x * y * 3) % 256, 255 - x * 12)
+    rgb128 = lambda x, y: (255, x * 2, y * 2, x ^ y)
+
+    # Geçersiz örneklerin tabanı: 16×16 RGB, her satır süzgeçsiz.
+    taban = satirlar(resim(16, rgb20), False)
+    ham = png_ham(taban, 3, lambda y: 0)
+    idat = zlib.compress(ham, 9)
+    dogru_ihdr = png_ihdr(16, 16, 2)
+    dogru = png_dosya(dogru_ihdr, [idat])
+    crc_bozuk = bytearray(dogru)
+    crc_bozuk[len(PNG_IMZA) + 8 + 13] ^= 0x01           # IHDR'nin CRC'sinin ilk baytı
+    adler_bozuk = bytearray(idat)
+    adler_bozuk[-1] ^= 0x01
+    suzgec5 = bytearray(ham)
+    suzgec5[0] = 5
+
+    def gecersiz(ad, dosya):
+        return {"ad": ad, "metin": b64(bytes(dosya))}
+
+    return {
+        "_aciklama": "Kaydın kendi ikonu (data.icon): base64 PNG, dar alt küme (bicim/README.md §4). "
+                     "gecerli: okunmalı, argb_sha256 = satır satır her pikselin A,R,G,B baytlarının SHA-256'sı. "
+                     "gecersiz: okunmamalı (ikon yok sayılır, alan yine de korunur).",
+        "gecerli": [
+            gecerli("rgba-16-butun-suzgecler", 16, rgba16, True, lambda y: y % 5),
+            gecerli("rgb-20-butun-suzgecler", 20, rgb20, False, lambda y: (y * 3) % 5),
+            gecerli("rgb-128-paeth-uc-idat", 128, rgb128, False, lambda y: 4, bolum=3),
+        ],
+        "gecersiz": [
+            {"ad": "base64-bozuk", "metin": "@@@"},
+            gecersiz("imza-bozuk", b"\x89PNX" + dogru[4:]),
+            gecersiz("kare-degil", png_dosya(png_ihdr(16, 17, 2), [zlib.compress(png_ham(taban + [taban[0]], 3, lambda y: 0))])),
+            gecersiz("kenar-cok-kucuk", png_dosya(png_ihdr(8, 8, 2), [zlib.compress(png_ham([r[:24] for r in taban[:8]], 3, lambda y: 0))])),
+            gecersiz("kenar-cok-buyuk", png_dosya(png_ihdr(512, 512, 2), [zlib.compress(png_ham([bytes(512 * 3)] * 512, 3, lambda y: 0), 9)])),
+            gecersiz("bit-derinligi-16", png_dosya(png_ihdr(16, 16, 2, bit=16), [idat])),
+            gecersiz("renk-turu-paletli", png_dosya(png_ihdr(16, 16, 3), [idat], ara=[(b"PLTE", bytes(3))])),
+            gecersiz("renk-turu-gri", png_dosya(png_ihdr(16, 16, 0), [idat])),
+            gecersiz("aralikli", png_dosya(png_ihdr(16, 16, 2, aralik=1), [idat])),
+            gecersiz("crc-bozuk", crc_bozuk),
+            gecersiz("fazla-parca", png_dosya(dogru_ihdr, [idat], ara=[(b"tEXt", b"Comment\x00x")])),
+            gecersiz("idat-yok", png_dosya(dogru_ihdr, [])),
+            gecersiz("iend-yok", png_dosya(dogru_ihdr, [idat], iend=False)),
+            gecersiz("iend-sonrasi-veri", png_dosya(dogru_ihdr, [idat], son=b"\x00")),
+            gecersiz("veri-eksik", png_dosya(dogru_ihdr, [zlib.compress(ham[:-49], 9)])),
+            gecersiz("veri-fazla", png_dosya(dogru_ihdr, [zlib.compress(ham + ham[:49], 9)])),
+            gecersiz("suzgec-turu-5", png_dosya(dogru_ihdr, [zlib.compress(bytes(suzgec5), 9)])),
+            gecersiz("zlib-saglama-bozuk", png_dosya(dogru_ihdr, [bytes(adler_bozuk)])),
+        ],
+    }
 
 
 if __name__ == "__main__":
