@@ -80,7 +80,19 @@ public struct KeyManager: Sendable {
         let w = Wrapped(salt: tuz.base64EncodedString(), iterations: Crypto.kdfIterations,
                         wrappedKey: sargi.base64EncodedString())
         try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-        // Atomik yazım + tam koruma: cihaz kilitliyken dosya okunamaz.
-        try JSONEncoder().encode(w).write(to: file, options: [.atomic, .completeFileProtection])
+        try JSONEncoder().encode(w).write(to: file, options: Self.yazmaSecenekleri)
+    }
+
+    /// Atomik yazım + tam koruma: cihaz kilitliyken dosya okunamaz. Bu paket
+    /// macOS'ta yalnız `swift test` ile çalışır; orada tam koruma Mac'in
+    /// korumalı veri durumuna bağlı (o an kullanılamıyorsa geçici dosya EPERM
+    /// ile açılmaz ve test, koddan bağımsız olarak düşer), bu yüzden macOS'ta
+    /// yalnız atomik yazılır.
+    static var yazmaSecenekleri: Data.WritingOptions {
+        #if os(macOS)
+        [.atomic]
+        #else
+        [.atomic, .completeFileProtection]
+        #endif
     }
 }
