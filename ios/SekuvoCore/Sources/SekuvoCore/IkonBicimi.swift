@@ -7,13 +7,15 @@ import zlib
 /// Okuma sistemin resim çözücülerine (ImageIO) hiç gitmez: saf Swift ve zlib
 /// (Android'deki `Inflater` da zlib). Yedekten, aktarımdan ya da başka bir
 /// sürümden gelen bir ikon ne içerirse içersin, varabileceği yer ya doğru bir
-/// resim ya da "ikon yok"tur. iOS şimdilik ikon yazmaz; okur, gösterir ve
-/// kayıtta olduğu gibi korur.
+/// resim ya da "ikon yok"tur. Yazma da aynı alt kümeyi üretir (`yaz`).
 public enum IkonBicimi {
 
     /// Okunan ikonun kenar sınırları (piksel); yazanlar 128 yazar.
     public static let minKenar = 16
     public static let maxKenar = 256
+
+    /// Yazılan ikonun kenarı (Android `KENAR`).
+    public static let yazmaKenari = 128
 
     /// PNG baytları için üst sınır. En kötü 256×256 RGBA bile altında kalır.
     static let maxBayt = 300_000
@@ -131,6 +133,100 @@ public enum IkonBicimi {
             swap(&onceki, &satir)
         }
         return Ikon(kenar: kenar, rgba: rgba)
+    }
+
+    /// PNG baytları → alan metni (base64, dolgulu).
+    public static func metne(_ png: [UInt8]) -> String { Data(png).base64EncodedString() }
+
+    /// Kare RGBA pikselleri (alfa önceden çarpılmamış) PNG'ye yazar. Android
+    /// `IkonBicimi.yaz` ile aynı kurallar: hiç saydam piksel yoksa RGB (renk
+    /// türü 2), varsa RGBA (6); her satırda PNG'nin önerdiği sezgiyle beş
+    /// süzgeçten en iyi sıkışanı; yalnız IHDR, tek IDAT ve IEND.
+    public static func yaz(rgba: [UInt8], kenar: Int) -> [UInt8] {
+        precondition((minKenar...maxKenar).contains(kenar) && rgba.count == kenar * kenar * 4)
+        let saydam = stride(from: 3, to: rgba.count, by: 4).contains { rgba[$0] != 0xFF }
+        let bpp = saydam ? 4 : 3
+        let satirBoyu = kenar * bpp
+        var ham = [UInt8](); ham.reserveCapacity(kenar * (1 + satirBoyu))
+        var onceki = [UInt8](repeating: 0, count: satirBoyu)
+        var satir = [UInt8](repeating: 0, count: satirBoyu)
+        var adaylar = [[UInt8]](repeating: [UInt8](repeating: 0, count: satirBoyu), count: 5)
+        for y in 0..<kenar {
+            for x in 0..<kenar {
+                let p = (y * kenar + x) * 4
+                let i = x * bpp
+                satir[i] = rgba[p]
+                satir[i + 1] = rgba[p + 1]
+                satir[i + 2] = rgba[p + 2]
+                if bpp == 4 { satir[i + 3] = rgba[p + 3] }
+            }
+            var enIyi = 0
+            var enKucuk = Int.max
+            for f in 0..<5 {
+                suz(f, satir, onceki, bpp, &adaylar[f])
+                // Android gibi: baytlar işaretli sayılıp mutlak değerleri toplanır.
+                let toplam = adaylar[f].reduce(0) { $0 + abs(Int(Int8(bitPattern: $1))) }
+                if toplam < enKucuk { enKucuk = toplam; enIyi = f }
+            }
+            ham.append(UInt8(enIyi))
+            ham += adaylar[enIyi]
+            swap(&onceki, &satir)
+        }
+        var ihdr = [UInt8](repeating: 0, count: 13)
+        yerlestir(&ihdr, 0, kenar)
+        yerlestir(&ihdr, 4, kenar)
+        ihdr[8] = 8
+        ihdr[9] = saydam ? 6 : 2
+        var png = imza
+        parca(&png, "IHDR", ihdr)
+        parca(&png, "IDAT", sikistir(ham))
+        parca(&png, "IEND", [])
+        return png
+    }
+
+    private static func suz(_ f: Int, _ satir: [UInt8], _ onceki: [UInt8], _ bpp: Int, _ hedef: inout [UInt8]) {
+        for i in 0..<satir.count {
+            let x = Int(satir[i])
+            let a = i >= bpp ? Int(satir[i - bpp]) : 0
+            let b = Int(onceki[i])
+            let c = i >= bpp ? Int(onceki[i - bpp]) : 0
+            let tahmin: Int
+            switch f {
+            case 0: tahmin = 0
+            case 1: tahmin = a
+            case 2: tahmin = b
+            case 3: tahmin = (a + b) >> 1
+            default: tahmin = paeth(a, b, c)
+            }
+            hedef[i] = UInt8(truncatingIfNeeded: x - tahmin)
+        }
+    }
+
+    /// zlib akışı (Android `Deflater(BEST_COMPRESSION)` ile aynı sarmal).
+    private static func sikistir(_ veri: [UInt8]) -> [UInt8] {
+        var boy = compressBound(uLong(veri.count))
+        var cikti = [UInt8](repeating: 0, count: Int(boy))
+        let durum = compress2(&cikti, &boy, veri, uLong(veri.count), Z_BEST_COMPRESSION)
+        precondition(durum == Z_OK)
+        cikti.removeSubrange(Int(boy)...)
+        return cikti
+    }
+
+    private static func parca(_ png: inout [UInt8], _ tur: String, _ veri: [UInt8]) {
+        var uzunluk = [UInt8](repeating: 0, count: 4)
+        yerlestir(&uzunluk, 0, veri.count)
+        let govde = Array(tur.utf8) + veri
+        let crc = govde.withUnsafeBufferPointer { UInt32(crc32(0, $0.baseAddress, uInt($0.count))) }
+        var son = [UInt8](repeating: 0, count: 4)
+        yerlestir(&son, 0, Int(crc))
+        png += uzunluk + govde + son
+    }
+
+    private static func yerlestir(_ b: inout [UInt8], _ i: Int, _ v: Int) {
+        b[i] = UInt8(truncatingIfNeeded: v >> 24)
+        b[i + 1] = UInt8(truncatingIfNeeded: v >> 16)
+        b[i + 2] = UInt8(truncatingIfNeeded: v >> 8)
+        b[i + 3] = UInt8(truncatingIfNeeded: v)
     }
 
     private static func paeth(_ a: Int, _ b: Int, _ c: Int) -> Int {

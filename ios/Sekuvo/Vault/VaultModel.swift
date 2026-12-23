@@ -40,6 +40,9 @@ final class VaultModel {
     /// Çözülmüş ikonlar (alan metni → resim, okunamayan nil): aynı ikon her
     /// değişiklikte yeniden çözülmesin. Kilitte boşalır.
     @ObservationIgnored private var ikonOnbellegi: [String: CGImage?] = [:]
+    /// Kasadaki farklı kendi ikonları, liste sırasıyla (Android:
+    /// `ikonTablosu.farkli`): seçicideki "Kendi ikonların". Kilitliyken boş.
+    private(set) var kendiIkonlar: [KendiIkon] = []
     /// Etiketler, ada göre.
     private(set) var tags: [VaultStore.Tag] = []
     /// Liste sırası (Android: `EntrySort`). Sır değil: UserDefaults'ta durur.
@@ -281,6 +284,7 @@ final class VaultModel {
         brandIds = [:]
         iconImages = [:]
         ikonOnbellegi = [:]
+        kendiIkonlar = []
         state = .locked
     }
 
@@ -533,6 +537,12 @@ final class VaultModel {
         }
         ikonOnbellegi = onbellek
         iconImages = resimler
+        var gorulen = Set<String>()
+        kendiIkonlar = items.compactMap { item in
+            guard let metin = ikonlar[item.id], gorulen.insert(metin).inserted,
+                  let resim = onbellek[metin] ?? nil else { return nil }
+            return KendiIkon(metin: metin, resim: resim)
+        }
     }
 
     func selectSort(_ s: EntrySort) {
