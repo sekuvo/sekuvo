@@ -65,6 +65,9 @@
     <string name="bt_err_unsupported">Este telefone não é compatível com o perfil de teclado Bluetooth (HID).</string>
     <string name="bt_err_register">Falha ao registrar o HID — o telefone pode não ser compatível.</string>
     <string name="bt_err_connect">Não foi possível iniciar a conexão. O Bluetooth do outro dispositivo está ligado?</string>
+    <string name="bt_err_bonding">O pareamento com %1$s ficou incompleto. Remova o pareamento nos dois lados (este telefone e o computador) e pareie de novo com o assistente de configuração.</string>
+    <string name="bt_err_connect_refused">%1$s não aceitou a conexão. Verifique se o Bluetooth dele está ligado e se ele está por perto. Se ainda falhar, remova o pareamento nos dois lados e pareie de novo com o assistente de configuração.</string>
+    <string name="bt_err_register_stuck">O Bluetooth do telefone não terminou de preparar o teclado. Toque em “Tentar de novo”. Se não resolver, desative e ative o Bluetooth de novo; se ainda não funcionar, reinicie o telefone.</string>
     <string name="bt_err_no_link">Sem conexão — escolha o dispositivo novamente.</string>
     <string name="bt_err_queue">A fila de envio Bluetooth parou de responder; a digitação parou no caractere %1$d. Escolha uma velocidade mais lenta.</string>
 
@@ -93,6 +96,7 @@
     <string name="bt_title">Digitar no computador: %1$s</string>
     <string name="bt_permission_required">A permissão de Bluetooth é necessária. Este recurso não funciona sem ela.</string>
     <string name="bt_preparing">Preparando o teclado Bluetooth…</string>
+    <string name="bt_retry">Tentar de novo</string>
     <string name="bt_pick_computer">Escolha seu computador (ele já deve estar pareado com o telefone via Bluetooth):</string>
     <string name="bt_no_bonded_devices">Ainda não há dispositivos pareados. Configurações → Assistente de configuração do Bluetooth guia você pelo pareamento passo a passo.</string>
     <string name="bt_no_computers">Nenhum computador entre os dispositivos pareados. Mostre todos os dispositivos abaixo ou marque com estrela o que você usa.</string>
@@ -103,6 +107,10 @@
     <string name="bt_unstar">Remover dos favoritos</string>
     <string name="bt_connecting">Conectando a %1$s…</string>
     <string name="bt_connected">✓ %1$s conectado</string>
+    <string name="bt_offer_title">Conectar a %1$s?</string>
+    <string name="bt_offer_body">%1$s quer se conectar a este telefone, mas você não o escolheu. Conecte só se for o computador em que você quer digitar.</string>
+    <string name="bt_offer_connect">Conectar</string>
+    <string name="bt_offer_decline">Não este</string>
     <string name="bt_layout_heading">Layout de teclado do SEU COMPUTADOR (não o do telefone):</string>
     <string name="bt_layout_warning">O computador interpreta os códigos de tecla — se você escolher o layout errado, caracteres como @ \" ? viram outros silenciosamente.</string>
     <string name="bt_selected_layout">Layout selecionado: %1$s</string>
@@ -621,7 +629,6 @@
     <string name="setup_prep_bt_on">Bluetooth ativado</string>
     <string name="setup_prep_bt_on_button">Ativar</string>
     <string name="setup_prep_hid">O telefone está pronto como teclado</string>
-    <string name="setup_prep_hid_slow">Está demorando? Desative o Bluetooth e ative de novo.</string>
     <string name="setup_pair_title">Parear com o computador</string>
     <string name="setup_pair_choice_body">Este telefone já está pareado com um computador. O que você quer fazer?</string>
     <string name="setup_pair_existing">Meu computador já está pareado</string>
@@ -640,6 +647,7 @@
     <string name="setup_pair_visible_warning">O Sekuvo não consegue deixar o telefone visível por conta própria. Abra as configurações de Bluetooth do telefone com o botão abaixo e, se aparecer, toque em “Parear novo dispositivo”: o telefone só fica visível enquanto essa tela de pareamento estiver aberta. Assim que o nome do seu telefone aparecer na lista do computador, volte imediatamente para esta tela — enquanto o Sekuvo estiver em segundo plano, o computador não consegue ver o telefone como teclado.</string>
     <string name="setup_pair_step3">De volta ao Sekuvo? Agora pareie</string>
     <string name="setup_pair_step3_body">Com esta tela aberta, clique no nome do seu telefone no computador. Se o mesmo código aparecer nas duas telas, confirme nos DOIS lados.</string>
+    <string name="setup_pair_unknown_device_hint">O nome do seu telefone não aparece na lista do computador? Faça primeiro o passo 2. Não escolha um item sem nome ou mostrado como dispositivo desconhecido.</string>
     <string name="setup_pair_returned">✓ Você voltou ao Sekuvo — agora clique no nome do seu telefone no computador.</string>
     <string name="setup_pair_macos_assistant">Se o Assistente de Configuração de Teclado abrir no Mac, feche-o.</string>
     <string name="setup_pair_waiting">Aguardando o computador parear…</string>

@@ -7,11 +7,17 @@ import android.bluetooth.BluetoothHidDevice
 import android.bluetooth.BluetoothHidDeviceAppSdpSettings
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
+import androidx.core.content.ContextCompat
 import com.afgover.vault.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,11 +40,48 @@ object BtHidManager {
         data object Idle : State
         data object Unsupported : State
         data object Registering : State
+        /**
+         * Kayıt [KAYIT_ZAMAN_ASIMI_MS] içinde tamamlanmadı: telefonun
+         * Bluetooth'u klavye rolünü açamıyor. Ölçüldü (23 Ara 2026, One UI 9):
+         * telefonun HID host tarafı kapalı kaldı (`BTIF_HH_DISABLED`), her
+         * kayıt cevapsız bekledi ve ekran sonsuza dek "hazırlanıyor" gösterdi;
+         * telefonu yeniden başlatmak düzeltti. Öncesinde Bluetooth kapatılıp
+         * açılmıştı; tetikleyicinin bu olduğu bir çıkarım. Kullanıcıya çözüm
+         * yolu söylenir, "Tekrar dene" kaydı baştan alır.
+         */
+        data object Stuck : State
         /** HID uygulaması kayıtlı; cihaz seçilebilir. */
         data object Ready : State
         data class Connecting(val name: String) : State
         data class Connected(val name: String) : State
     }
+
+    /**
+     * Kullanıcının seçmediği bir bilgisayar klavye olarak bağlanmak istedi.
+     * Bağlantısı hemen kesilir (sır ona gitmesin); kullanıcı "evet" derse
+     * telefon ona kendisi bağlanır.
+     */
+    data class Teklif(val name: String)
+
+    /** Başarılı kayıt 0,1 sn'nin altında tamamlanıyor (ölçüldü, 23 Ara 2026); bu kadar beklenir. */
+    private const val KAYIT_ZAMAN_ASIMI_MS = 6_000L
+
+    /**
+     * Bağlanma bu sürede tamamlanmazsa bırakılır. 21 Ara 2026'da kabul
+     * etmeyen bir Windows'a bağlanma ~17 sn "bağlanıyor"da kalıp kendiliğinden
+     * düştü (ölçüldü); bekçi ondan sonra gelir, düşme olursa önce o yakalanır.
+     */
+    private const val BAGLANMA_ZAMAN_ASIMI_MS = 20_000L
+
+    /**
+     * Bluetooth açıldıktan sonra kayıt için beklenen süre. Kayıt açıkken
+     * Bluetooth kapatılıp açıldıktan sonra (23 Ara 2026) telefonun klavye
+     * kaydı bir daha tamamlanmadı, yeniden başlatmak düzeltti. Eski kod,
+     * Bluetooth açılır açılmaz profil bağlantısı geri gelince hemen
+     * kaydoluyordu; takılmanın bu acele olduğu bir çıkarım. Kısa bir bekleme
+     * ucuz bir önlem.
+     */
+    private const val BT_ACILIS_BEKLEMESI_MS = 1_500L
 
     /**
      * Tuş gönderim temposu: her rapordan sonra beklenen süre. Karakter başına
@@ -88,11 +131,82 @@ object BtHidManager {
     private val _lastError = MutableStateFlow<BtError?>(null)
     val lastError: StateFlow<BtError?> = _lastError
 
+    private val _teklif = MutableStateFlow<Teklif?>(null)
+    val teklif: StateFlow<Teklif?> = _teklif
+
+    /**
+     * Bluetooth her açıldığında artar. Ekranlar bunu izleyip kaydı yeniden
+     * alır: kayıt, Bluetooth kapanırken bırakılır (bkz. [btDurumunuDinle]).
+     */
+    private val _btAcilis = MutableStateFlow(0)
+    val btAcilis: StateFlow<Int> = _btAcilis
+
     private var hid: BluetoothHidDevice? = null
     private var connectedDevice: BluetoothDevice? = null
-    /** Kullanıcının bu oturumda 'Bağlan' dediği cihaz; yalnız buna yazılır. */
+    /**
+     * Kullanıcının bu oturumda 'Bağlan' dediği cihaz; yalnız buna yazılır.
+     * [stop] onu siler. Silinmiyordu: 23 Ara 2026'da önceki oturumda seçilen
+     * Mac beklenen cihaz olarak kaldı ve sihirbazda yeni eşleşen Windows'un
+     * kendi açtığı klavye bağlantısı 21 ms içinde kesildi (B-183).
+     */
     private var intendedDevice: BluetoothDevice? = null
     private var adapter: BluetoothAdapter? = null
+    /** Bağlanma isteği giden ya da bağlanması kabul edilen, cevabı beklenen cihaz (bekçi için). */
+    private var baglanilan: BluetoothDevice? = null
+    /** Teklif edilen (bağlantısı kesilmiş, kullanıcıya sorulan) cihaz. */
+    private var teklifCihazi: BluetoothDevice? = null
+    /** Kullanıcının bu oturumda "hayır" dediği cihazlar: bir daha sorulmaz, sessizce kesilir. */
+    private val reddedilenler = mutableSetOf<String>()
+    /**
+     * Bağlantısını Sekuvo'nun kestiği, kopma bildirimi henüz gelmemiş
+     * cihazlar. O bildirim yeni bir bağlanma denemesinin cevabı sanılmasın.
+     */
+    private val kesiliyor = mutableSetOf<String>()
+
+    /**
+     * Kurulum sihirbazı açık mı? Sihirbazda seçim yokken bağlanan bilgisayar
+     * sorulmadan kabul edilir: yeni eşleşen bilgisayar klavye bağlantısını
+     * çoğu zaman kendisi başlatır, sihirbaz yalnız deneme yazısı yazar ve
+     * bilgisayarın adını gösterir. Seçilen ya da yeni eşleşen bir bilgisayar
+     * varken gelen başkası sessizce kesilir. 💻 ekranında ise seçilmeyen her
+     * bilgisayar için kullanıcıya sorulur ([teklif]). [stop] kapatır.
+     */
+    var sihirbazAcik: Boolean = false
+
+    private var btAlicisi: BroadcastReceiver? = null
+    /** Alıcının kaydedildiği bağlam: hep applicationContext, uygulama yaşadıkça yaşar; sızıntı değil. */
+    @SuppressLint("StaticFieldLeak")
+    private var btAliciBaglami: Context? = null
+    /** Bluetooth'un son açıldığı an ([SystemClock.elapsedRealtime]); hiç görülmediyse 0. */
+    private var btAcildiAn = 0L
+    /** Bluetooth yeni açıldığı için ertelenmiş kayıt. */
+    private var bekleyenKayit: Runnable? = null
+    /**
+     * Her bırakışta artar. Bırakılmış bir kaydın ya da profil bağlantısının
+     * geç gelen geri çağrısı yeni oturumu bozmasın diye geri çağrılar kendi
+     * neslini taşır.
+     */
+    private var kayitNesli = 0
+
+    // Testler BtHidManager'a dokunmaz; yine de Looper'a ancak ilk kullanımda git.
+    private val zamanlayici by lazy { Handler(Looper.getMainLooper()) }
+
+    private val kayitBekcisi = Runnable {
+        if (_state.value == State.Registering) {
+            _state.value = State.Stuck
+            _lastError.value = BtError(R.string.bt_err_register_stuck)
+        }
+    }
+
+    private val baglanmaBekcisi = Runnable {
+        val cihaz = baglanilan ?: return@Runnable
+        baglanilan = null
+        if (_state.value is State.Connecting) {
+            kes(cihaz)
+            _state.value = State.Ready
+            _lastError.value = BtError(R.string.bt_err_connect_refused, listOf(deviceName(cihaz)))
+        }
+    }
 
     /** Standart 8 baytlık boot klavye rapor tanımı. */
     private val KEYBOARD_DESCRIPTOR = byteArrayOf(
@@ -124,41 +238,85 @@ object BtHidManager {
     val isSupported: Boolean
         get() = Build.VERSION.SDK_INT >= 28
 
+    /**
+     * Telefonu klavye olarak kaydeder. Takılı kalmış bir kayıttan
+     * ([State.Stuck]) çağrılırsa ("Tekrar dene") kayıt ve profil bağlantısı
+     * önce bırakılır, sonra baştan alınır. Bluetooth az önce açıldıysa kayıt
+     * [BT_ACILIS_BEKLEMESI_MS] dolana dek ertelenir; ekran bu sürede
+     * "hazırlanıyor" gösterir.
+     */
     @RequiresApi(28)
     fun start(context: Context) {
-        if (_state.value != State.Idle && _state.value != State.Unsupported) return
+        val simdi = _state.value
+        if (simdi != State.Idle && simdi != State.Unsupported && simdi != State.Stuck) return
+        val uygulama = context.applicationContext
+        if (simdi == State.Stuck) birak()
         _lastError.value = null
-        val manager = context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
+        btDurumunuDinle(uygulama)
+        val manager = uygulama.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
         val btAdapter = manager.adapter
         if (btAdapter == null || safe { btAdapter.isEnabled } != true) {
+            _state.value = State.Idle
             _lastError.value = BtError(R.string.bt_err_off)
             return
         }
         adapter = btAdapter
         _state.value = State.Registering
+        val bekle = btAcildiAn + BT_ACILIS_BEKLEMESI_MS - SystemClock.elapsedRealtime()
+        if (btAcildiAn != 0L && bekle > 0) {
+            val ertelenen = Runnable {
+                bekleyenKayit = null
+                if (_state.value == State.Registering) kaydol(uygulama, btAdapter)
+            }
+            bekleyenKayit = ertelenen
+            zamanlayici.postDelayed(ertelenen, bekle)
+        } else {
+            kaydol(uygulama, btAdapter)
+        }
+    }
+
+    /** "Tekrar dene": takılı kaydı bırakıp baştan alır (API 28 altında bir şey yapmaz). */
+    fun tekrarDene(context: Context) {
+        if (Build.VERSION.SDK_INT >= 28) start(context)
+    }
+
+    @RequiresApi(28)
+    private fun kaydol(context: Context, btAdapter: BluetoothAdapter) {
+        zamanlayici.removeCallbacks(kayitBekcisi)
+        zamanlayici.postDelayed(kayitBekcisi, KAYIT_ZAMAN_ASIMI_MS)
 
         // Profil bağlantısı duruyor ama kayıt düşmüşse (sistem, uygulama ön
         // plandan çıkınca HID kaydını kendiliğinden siler — ölçüldü) yalnız
         // yeniden kaydol; yeni bir profil bağlantısı açmaya gerek yok.
         hid?.let { mevcut ->
-            registerApp(context.applicationContext, mevcut)
+            registerApp(context, mevcut)
             return
         }
 
+        val nesil = ++kayitNesli
         val ok = safe {
             btAdapter.getProfileProxy(
-                context.applicationContext,
+                context,
                 object : BluetoothProfile.ServiceListener {
                     override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
                         if (profile != BluetoothProfile.HID_DEVICE) return
+                        // Bırakılmış bir oturumun (stop, Bluetooth kapandı, "Tekrar
+                        // dene") geç gelen ya da Bluetooth açılınca kendiliğinden
+                        // yeniden kurulan bağlantısıyla kaydolma.
+                        if (nesil != kayitNesli || hid != null || _state.value != State.Registering) {
+                            safe { btAdapter.closeProfileProxy(BluetoothProfile.HID_DEVICE, proxy) }
+                            return
+                        }
                         val hidDevice = proxy as BluetoothHidDevice
                         hid = hidDevice
-                        registerApp(context.applicationContext, hidDevice)
+                        registerApp(context, hidDevice)
                     }
 
                     override fun onServiceDisconnected(profile: Int) {
-                        hid = null
-                        connectedDevice = null
+                        if (profile != BluetoothProfile.HID_DEVICE || nesil != kayitNesli) return
+                        // Bluetooth hizmeti gitti: bu profil bağlantısı bir daha
+                        // kullanılmaz; ekran öndeyse kayıt baştan alınır.
+                        birak()
                         _state.value = State.Idle
                     }
                 },
@@ -166,8 +324,50 @@ object BtHidManager {
             )
         }
         if (ok != true) {
+            zamanlayici.removeCallbacks(kayitBekcisi)
             _state.value = State.Unsupported
             _lastError.value = BtError(R.string.bt_err_unsupported)
+        }
+    }
+
+    /**
+     * Bluetooth kapanırken kaydı bırakır; açılınca [btAcilis]'ı artırır ve
+     * açılış anını kaydeder (kayıt o andan [BT_ACILIS_BEKLEMESI_MS] sonra).
+     * Yeniden kayıt, ekran öndeyken yapılır ([btAcilis]'ı izleyen ekranlar).
+     *
+     * Eylem korumalı bir sistem yayınıdır, başka bir uygulama gönderemez.
+     * Alıcı yine de dışa açık kaydedilir: Bluetooth yayınlarını ayrı bir
+     * uid'deki Bluetooth uygulaması gönderiyor ve 23 Ara 2026'da sihirbazın
+     * dışa kapalı alıcısı eşleşme yayınını alanlar arasında yoktu (ölçüldü;
+     * sebebin dışa kapalılık olduğu bir çıkarım, B-183).
+     */
+    private fun btDurumunuDinle(context: Context) {
+        if (btAlicisi != null) return
+        val alici = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, intent: Intent) {
+                when (intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR)) {
+                    BluetoothAdapter.STATE_TURNING_OFF, BluetoothAdapter.STATE_OFF -> {
+                        if (_state.value != State.Idle || hid != null) {
+                            birak()
+                            _state.value = State.Idle
+                        }
+                        _lastError.value = BtError(R.string.bt_err_off)
+                    }
+                    BluetoothAdapter.STATE_ON -> {
+                        btAcildiAn = SystemClock.elapsedRealtime()
+                        if (_lastError.value?.res == R.string.bt_err_off) _lastError.value = null
+                        _btAcilis.value++
+                    }
+                }
+            }
+        }
+        safe {
+            ContextCompat.registerReceiver(
+                context, alici, IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED),
+                ContextCompat.RECEIVER_EXPORTED
+            )
+            btAlicisi = alici
+            btAliciBaglami = context
         }
     }
 
@@ -185,44 +385,141 @@ object BtHidManager {
             BluetoothHidDevice.SUBCLASS1_KEYBOARD,
             KEYBOARD_DESCRIPTOR
         )
+        val nesil = kayitNesli
         val ok = safe {
             hidDevice.registerApp(
                 sdp, null, null, context.mainExecutor,
                 object : BluetoothHidDevice.Callback() {
                     override fun onAppStatusChanged(pluggedDevice: BluetoothDevice?, registered: Boolean) {
-                        _state.value = if (registered) State.Ready else State.Idle
+                        if (nesil != kayitNesli) return   // bırakılmış kaydın geç gelen haberi
+                        val simdi = _state.value
+                        if (registered) {
+                            zamanlayici.removeCallbacks(kayitBekcisi)
+                            // Bekçiden sonra geç gelen kayıt da geçerli.
+                            if (simdi == State.Registering || simdi == State.Stuck) {
+                                _state.value = State.Ready
+                                if (_lastError.value?.res == R.string.bt_err_register_stuck) _lastError.value = null
+                            }
+                        } else if (simdi != State.Registering && simdi != State.Stuck) {
+                            // Kayıt düştü: Sekuvo arka plana geçti ya da başka
+                            // bir uygulama kaydı aldı. Ekran öndeyse yeniden
+                            // kaydolur (HidKaydiniCanliTut). Kayıt sürerken gelen
+                            // "kayıtsız" bekçinin kararına bırakılır; takılı
+                            // kayıtta ekran "Tekrar dene"de kalır (kendiliğinden
+                            // yeniden deneme döngüsü olmasın).
+                            zamanlayici.removeCallbacks(baglanmaBekcisi)
+                            connectedDevice = null
+                            baglanilan = null
+                            kesiliyor.clear()
+                            teklifiTemizle()
+                            _state.value = State.Idle
+                        }
                     }
 
                     override fun onConnectionStateChanged(device: BluetoothDevice, state: Int) {
+                        if (nesil != kayitNesli) return
+                        val adres = deviceAddress(device)
                         when (state) {
-                            BluetoothProfile.STATE_CONNECTED -> {
-                                // Yalnız kullanıcının seçtiği cihazı kabul et:
-                                // eşleşmiş başka bir host (ör. Windows) kendiliğinden
-                                // bağlanırsa sır ona gitmesin (denetim).
-                                if (intendedDevice == null || device == intendedDevice) {
+                            BluetoothProfile.STATE_CONNECTED -> when (karar(device)) {
+                                GelenBaglanti.KABUL -> {
+                                    zamanlayici.removeCallbacks(baglanmaBekcisi)
+                                    baglanilan = null
+                                    kesiliyor.remove(adres)
+                                    teklifiTemizle()
                                     connectedDevice = device
                                     _state.value = State.Connected(deviceName(device))
-                                } else {
-                                    safe { hidDevice.disconnect(device) }
+                                    _lastError.value = null
                                 }
+                                // Kullanıcının seçmediği bilgisayar: sır ona gitmesin
+                                // diye bağlantı hemen kesilir (denetim), ama artık
+                                // sessizce değil, kullanıcıya sorulur (B-156, B-182).
+                                GelenBaglanti.SOR -> {
+                                    kes(device)
+                                    teklifCihazi = device
+                                    _teklif.value = Teklif(deviceName(device))
+                                }
+                                GelenBaglanti.KES -> kes(device)
                             }
                             BluetoothProfile.STATE_CONNECTING ->
-                                if (intendedDevice == null || device == intendedDevice)
+                                // Bilgisayarın kendi başlattığı, kabul edilecek bağlantı.
+                                if (_state.value == State.Ready && karar(device) == GelenBaglanti.KABUL) {
                                     _state.value = State.Connecting(deviceName(device))
-                            BluetoothProfile.STATE_DISCONNECTED,
-                            BluetoothProfile.STATE_DISCONNECTING -> {
-                                if (connectedDevice == device) connectedDevice = null
-                                if (_state.value !is State.Idle) _state.value = State.Ready
-                            }
+                                    bekciyiKur(device)
+                                }
+                            BluetoothProfile.STATE_DISCONNECTING ->
+                                if (adres !in kesiliyor) koptu(device)
+                            BluetoothProfile.STATE_DISCONNECTED ->
+                                if (!kesiliyor.remove(adres)) koptu(device)
                         }
                     }
                 }
             )
         }
         if (ok != true) {
+            zamanlayici.removeCallbacks(kayitBekcisi)
             _state.value = State.Unsupported
             _lastError.value = BtError(R.string.bt_err_register)
         }
+    }
+
+    /** Gelen bağlantı için karar (saf kural: [gelenBaglanti]). */
+    private fun karar(device: BluetoothDevice): GelenBaglanti {
+        val bagli = connectedDevice
+        return gelenBaglanti(
+            gelen = deviceAddress(device),
+            secilen = intendedDevice?.let(::deviceAddress),
+            sihirbaz = sihirbazAcik,
+            bagliBaskasi = bagli != null && bagli != device,
+            reddedilenler = reddedilenler
+        )
+    }
+
+    /** Bağlantıyı Sekuvo keser; kopma bildirimi gelince yeni bir denemeye karıştırılmaz. */
+    private fun kes(device: BluetoothDevice) {
+        if (Build.VERSION.SDK_INT >= 28) {
+            val adres = deviceAddress(device)
+            if (adres.isNotEmpty()) kesiliyor.add(adres)
+            if (safe { hid?.disconnect(device) } != true) kesiliyor.remove(adres)
+        }
+    }
+
+    private fun koptu(device: BluetoothDevice) {
+        if (connectedDevice == device) {
+            connectedDevice = null
+            if (_state.value is State.Connected) _state.value = State.Ready
+        } else if (baglanilan == device && _state.value is State.Connecting) {
+            // Bağlanırken düştü: bilgisayar kabul etmedi. 21 Ara 2026'da
+            // Windows'a iki deneme böyle ~17 sn sonra düştü, ekranda yalnız
+            // "bağlanıyor" vardı, sonra hiçbir açıklama yoktu.
+            zamanlayici.removeCallbacks(baglanmaBekcisi)
+            baglanilan = null
+            _state.value = State.Ready
+            _lastError.value = BtError(R.string.bt_err_connect_refused, listOf(deviceName(device)))
+        }
+    }
+
+    private fun bekciyiKur(device: BluetoothDevice) {
+        baglanilan = device
+        zamanlayici.removeCallbacks(baglanmaBekcisi)
+        zamanlayici.postDelayed(baglanmaBekcisi, BAGLANMA_ZAMAN_ASIMI_MS)
+    }
+
+    private fun teklifiTemizle() {
+        teklifCihazi = null
+        _teklif.value = null
+    }
+
+    /** Kullanıcı teklif edilen bilgisayara "bağlan" dedi: artık seçilen o. */
+    fun teklifiKabulEt() {
+        val cihaz = teklifCihazi
+        teklifiTemizle()
+        if (cihaz != null && Build.VERSION.SDK_INT >= 28) connect(cihaz)
+    }
+
+    /** Kullanıcı "bu değil" dedi: bu oturumda o bilgisayar bir daha sorulmaz. */
+    fun teklifiReddet() {
+        teklifCihazi?.let { deviceAddress(it).takeIf(String::isNotEmpty)?.let(reddedilenler::add) }
+        teklifiTemizle()
     }
 
     /** Eşleştirilmiş cihazlar (bilgisayarını buradan seçersin). */
@@ -242,11 +539,16 @@ object BtHidManager {
      * Kurulum sihirbazı: kullanıcının az önce eşleştirdiği bilgisayarı
      * beklenen cihaz yapar. Bilgisayar klavye bağlantısını kendisi başlatırsa
      * (Windows çoğu zaman böyle yapar) reddedilmez; başka bir cihazın
-     * kendiliğinden gelen bağlantısı ise yine reddedilir.
+     * kendiliğinden gelen bağlantısı ise kesilir. null: beklenen cihaz yok
+     * (sihirbazda yeni eşleştirmeye geçildi).
      */
-    fun expect(device: BluetoothDevice) {
+    fun expect(device: BluetoothDevice?) {
         intendedDevice = device
     }
+
+    /** Eşleşme tamam mı? Yarım kalan (BONDING) eşleşme listede yine görünür. */
+    fun eslesmeTamam(device: BluetoothDevice): Boolean =
+        safe { device.bondState } == BluetoothDevice.BOND_BONDED
 
     /** Bağlı bilgisayarın adresi (son kullanılan kaydı için); bağlı değilse null. */
     fun connectedAddress(): String? = connectedDevice?.let { safe { it.address } }
@@ -266,10 +568,27 @@ object BtHidManager {
     @RequiresApi(28)
     fun connect(device: BluetoothDevice) {
         _lastError.value = null
+        teklifiTemizle()
         intendedDevice = device
+        reddedilenler.remove(deviceAddress(device))
+        val hidDevice = hid
+        if (hidDevice == null) {
+            _lastError.value = BtError(R.string.bt_err_connect)
+            return
+        }
+        // Yarım kalmış eşleşmede Samsung bağlanmayı reddediyor ("Bondstate is
+        // BONDING. Don't try connect()", 21 ve 23 Ara 2026) ve kullanıcı yalnız
+        // genel "bağlanılamadı" görüyordu. Sebebi ve çözümü söyle (B-182).
+        if (safe { device.bondState } == BluetoothDevice.BOND_BONDING) {
+            _lastError.value = BtError(R.string.bt_err_bonding, listOf(deviceName(device)))
+            return
+        }
         _state.value = State.Connecting(deviceName(device))
-        val ok = safe { hid?.connect(device) }
+        bekciyiKur(device)
+        val ok = safe { hidDevice.connect(device) }
         if (ok != true) {
+            zamanlayici.removeCallbacks(baglanmaBekcisi)
+            baglanilan = null
             _state.value = State.Ready
             _lastError.value = BtError(R.string.bt_err_connect)
         }
@@ -375,15 +694,40 @@ object BtHidManager {
         return TypeResult(typed, untyped, gecen())
     }
 
-    fun stop() {
-        if (Build.VERSION.SDK_INT >= 28) {
-            safe {
-                hid?.unregisterApp()
-                adapter?.closeProfileProxy(BluetoothProfile.HID_DEVICE, hid)
-            }
+    /**
+     * Kaydı ve profil bağlantısını bırakır; bekçileri, bekleyen kaydı ve
+     * teklifi siler. Bu oturumun bütün geç gelen geri çağrıları artık yok
+     * sayılır ([kayitNesli]). Durumu değiştirmez: çağıran belirler.
+     */
+    private fun birak() {
+        zamanlayici.removeCallbacks(kayitBekcisi)
+        zamanlayici.removeCallbacks(baglanmaBekcisi)
+        bekleyenKayit?.let(zamanlayici::removeCallbacks)
+        bekleyenKayit = null
+        kayitNesli++
+        val eski = hid
+        if (eski != null && Build.VERSION.SDK_INT >= 28) {
+            // Ayrı ayrı: biri hata verirse öbürü yine denensin.
+            safe { eski.unregisterApp() }
+            safe { adapter?.closeProfileProxy(BluetoothProfile.HID_DEVICE, eski) }
         }
         hid = null
         connectedDevice = null
+        baglanilan = null
+        kesiliyor.clear()
+        teklifiTemizle()
+    }
+
+    /** Ekran kapandı: her şeyi bırak; sonraki ekran temiz başlar. */
+    fun stop() {
+        birak()
+        val alici = btAlicisi
+        if (alici != null) safe { btAliciBaglami?.unregisterReceiver(alici) }
+        btAlicisi = null
+        btAliciBaglami = null
+        intendedDevice = null
+        sihirbazAcik = false
+        reddedilenler.clear()
         _state.value = State.Idle
     }
 

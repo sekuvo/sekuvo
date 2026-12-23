@@ -65,6 +65,9 @@
     <string name="bt_err_unsupported">此手机不支持蓝牙键盘（HID）配置文件。</string>
     <string name="bt_err_register">HID 注册失败 — 手机可能不支持此功能。</string>
     <string name="bt_err_connect">无法建立连接。对方设备的蓝牙是否已开启？</string>
+    <string name="bt_err_bonding">与 %1$s 的配对没有完成。请在双方（这部手机和电脑）都移除配对，然后用设置向导重新配对。</string>
+    <string name="bt_err_connect_refused">%1$s 没有接受连接。请确认它的蓝牙已开启且就在附近。如果仍然失败，请在双方都移除配对，然后用设置向导重新配对。</string>
+    <string name="bt_err_register_stuck">手机蓝牙未能完成键盘准备。请点按“重试”。如果不行，请关闭蓝牙后再重新开启；仍然不行的话，请重启手机。</string>
     <string name="bt_err_no_link">没有连接 — 请重新选择设备。</string>
     <string name="bt_err_queue">蓝牙发送队列停止响应；输入在第 %1$d 个字符处中断。请选择更慢的速度。</string>
 
@@ -93,6 +96,7 @@
     <string name="bt_title">输入到电脑：%1$s</string>
     <string name="bt_permission_required">需要蓝牙权限。没有它此功能无法使用。</string>
     <string name="bt_preparing">正在准备蓝牙键盘…</string>
+    <string name="bt_retry">重试</string>
     <string name="bt_pick_computer">选择你的电脑（必须已通过蓝牙与手机配对）：</string>
     <string name="bt_no_bonded_devices">还没有已配对的设备。设置 → 蓝牙设置向导会一步步引导你完成配对。</string>
     <string name="bt_no_computers">已配对的设备中没有电脑。可在下方显示所有设备，或为你使用的设备加星标。</string>
@@ -103,6 +107,10 @@
     <string name="bt_unstar">从收藏中移除</string>
     <string name="bt_connecting">正在连接 %1$s…</string>
     <string name="bt_connected">✓ 已连接 %1$s</string>
+    <string name="bt_offer_title">要连接 %1$s 吗？</string>
+    <string name="bt_offer_body">%1$s 想连接这部手机，但你并没有选择它。只有当它就是你要输入的电脑时才连接。</string>
+    <string name="bt_offer_connect">连接</string>
+    <string name="bt_offer_decline">不是这台</string>
     <string name="bt_layout_heading">你电脑的键盘布局（不是手机的）：</string>
     <string name="bt_layout_warning">按键代码由电脑解释 — 如果选错布局，@ \" ? 等字符会被悄悄替换成别的字符。</string>
     <string name="bt_selected_layout">已选布局：%1$s</string>
@@ -614,7 +622,6 @@
     <string name="setup_prep_bt_on">蓝牙已开启</string>
     <string name="setup_prep_bt_on_button">开启</string>
     <string name="setup_prep_hid">手机已可作为键盘使用</string>
-    <string name="setup_prep_hid_slow">等待太久？请关闭蓝牙后再重新开启。</string>
     <string name="setup_pair_title">与电脑配对</string>
     <string name="setup_pair_choice_body">这部手机已与一台电脑配对。你想怎么做？</string>
     <string name="setup_pair_existing">我的电脑已经配对</string>
@@ -633,6 +640,7 @@
     <string name="setup_pair_visible_warning">Sekuvo 无法自行让手机可被发现。请用下方按钮打开手机的蓝牙设置，如果看到“与新设备配对”，就点击它：只有该配对界面打开时，手机才可被发现。电脑列表中一出现你的手机名称，就立即回到此界面 — Sekuvo 处于后台时，电脑无法把手机识别为键盘。</string>
     <string name="setup_pair_step3">回到 Sekuvo 了吗？现在开始配对</string>
     <string name="setup_pair_step3_body">保持此界面打开，在电脑上点击你的手机名称。如果两个屏幕上出现相同的代码，请在双方都进行确认。</string>
+    <string name="setup_pair_unknown_device_hint">电脑列表里没有你的手机名称？请先完成第 2 步。不要选择没有名称或显示为未知设备的条目。</string>
     <string name="setup_pair_returned">✓ 你已回到 Sekuvo — 现在请在电脑上点击你的手机名称。</string>
     <string name="setup_pair_macos_assistant">如果 Mac 上打开了“键盘设置助理”，请将其关闭。</string>
     <string name="setup_pair_waiting">正在等待电脑配对…</string>

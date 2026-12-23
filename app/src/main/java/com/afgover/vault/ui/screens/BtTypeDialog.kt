@@ -133,6 +133,7 @@ fun BtTypeDialog(
         }
     }
     HidKaydiniCanliTut(permissionGranted)
+    BaglanmaTeklifi()
 
     /** Yazma arka planda blokluyor; durdurma bu bayrakla bildirilir. */
     val iptal = remember { AtomicBoolean(false) }
@@ -177,7 +178,9 @@ fun BtTypeDialog(
     var secilenAdres by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(state) {
         if (state is BtHidManager.State.Connected) {
-            secilenAdres?.let { BtCihazListesi.kullanildi(prefs, it) }
+            // Bağlı cihaz öncelikli: "bağlanılsın mı?" sorusuna evet denerek
+            // bağlanılan bilgisayar da son kullanılan olur.
+            (BtHidManager.connectedAddress() ?: secilenAdres)?.let { BtCihazListesi.kullanildi(prefs, it) }
         }
     }
     var typing by remember { mutableStateOf(false) }
@@ -292,6 +295,14 @@ fun BtTypeDialog(
                     is BtHidManager.State.Idle,
                     is BtHidManager.State.Registering ->
                         Text(stringResource(R.string.bt_preparing))
+
+                    // Kayıt süresinde tamamlanmadı; açıklama aşağıda hata olarak
+                    // görünür (bt_err_register_stuck), burada yalnız eylem var.
+                    is BtHidManager.State.Stuck ->
+                        Button(
+                            colors = vaultButtonColors(),
+                            onClick = { BtHidManager.tekrarDene(context) }
+                        ) { Text(stringResource(R.string.bt_retry)) }
 
                     is BtHidManager.State.Unsupported ->
                         Text(error?.let { stringResource(it.res, *it.args.toTypedArray()) }
@@ -651,6 +662,10 @@ internal fun BtCihazSecimi(
  * kendiliğinden siler (ölçüldü: başka bir uygulamaya geçince "disabling hid
  * device service"). Geri dönüldüğünde kayıt yeniden yapılmazsa ekran
  * "hazırlanıyor" durumunda takılı kalırdı. Her dönüşte yeniden kaydol.
+ *
+ * Ekran öndeyken kayıt düşerse (Bluetooth kapanıp açıldı, Bluetooth hizmeti
+ * yeniden başladı, sistem kaydı sildi) de yeniden kaydolunur; Bluetooth yeni
+ * açıldıysa BtHidManager kaydı kısa bir süre erteler.
  */
 @Composable
 internal fun HidKaydiniCanliTut(izin: Boolean) {
@@ -665,4 +680,41 @@ internal fun HidKaydiniCanliTut(izin: Boolean) {
         yasam.addObserver(gozcu)
         onDispose { yasam.removeObserver(gozcu) }
     }
+    val durum by BtHidManager.state.collectAsState()
+    val btAcilis by BtHidManager.btAcilis.collectAsState()
+    val bosta = durum == BtHidManager.State.Idle
+    LaunchedEffect(bosta, btAcilis, izin) {
+        if (bosta && izin && Build.VERSION.SDK_INT >= 28 &&
+            yasam.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+        ) {
+            BtHidManager.start(context)
+        }
+    }
+}
+
+/**
+ * Kullanıcının seçmediği bir bilgisayar klavye olarak bağlanmak istedi:
+ * bağlantısı kesildi, şimdi ona sorulur. "Bağlan" derse telefon o
+ * bilgisayara kendisi bağlanır; "Bu değil" derse bu oturumda bir daha
+ * sorulmaz (B-156, B-182).
+ */
+@Composable
+internal fun BaglanmaTeklifi() {
+    val teklif by BtHidManager.teklif.collectAsState()
+    val t = teklif ?: return
+    AlertDialog(
+        onDismissRequest = { BtHidManager.teklifiReddet() },
+        title = { Text(stringResource(R.string.bt_offer_title, t.name)) },
+        text = { Text(stringResource(R.string.bt_offer_body, t.name)) },
+        confirmButton = {
+            TextButton(onClick = { BtHidManager.teklifiKabulEt() }) {
+                Text(stringResource(R.string.bt_offer_connect))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { BtHidManager.teklifiReddet() }) {
+                Text(stringResource(R.string.bt_offer_decline))
+            }
+        }
+    )
 }

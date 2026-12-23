@@ -65,6 +65,9 @@
     <string name="bt_err_unsupported">この端末はBluetoothキーボードプロファイル（HID）に対応していません。</string>
     <string name="bt_err_register">HIDの登録に失敗しました — この端末では対応していない可能性があります。</string>
     <string name="bt_err_connect">接続を開始できませんでした。相手の端末のBluetoothはオンですか？</string>
+    <string name="bt_err_bonding">%1$sとのペア設定が完了していません。両側（この端末とコンピューター）でペア設定を解除してから、セットアップウィザードでもう一度ペア設定してください。</string>
+    <string name="bt_err_connect_refused">%1$sが接続を受け入れませんでした。相手のBluetoothがオンで、近くにあるか確認してください。それでも失敗する場合は、両側でペア設定を解除し、セットアップウィザードでもう一度ペア設定してください。</string>
+    <string name="bt_err_register_stuck">端末のBluetoothがキーボードの準備を完了できませんでした。「再試行」をタップしてください。解決しない場合はBluetoothを一度オフにしてからオンにし、それでも駄目なら端末を再起動してください。</string>
     <string name="bt_err_no_link">接続がありません — もう一度端末を選択してください。</string>
     <string name="bt_err_queue">Bluetooth送信キューが応答しなくなりました。%1$d文字目で入力が停止しました。速度を下げてください。</string>
 
@@ -93,6 +96,7 @@
     <string name="bt_title">コンピューターに入力: %1$s</string>
     <string name="bt_permission_required">Bluetoothの権限が必要です。この機能はそれなしでは動作しません。</string>
     <string name="bt_preparing">Bluetoothキーボードを準備しています…</string>
+    <string name="bt_retry">再試行</string>
     <string name="bt_pick_computer">お使いのコンピューターを選択してください（あらかじめBluetoothで端末とペアリングしておく必要があります）:</string>
     <string name="bt_no_bonded_devices">ペアリング済みの端末はまだありません。設定 → Bluetoothセットアップウィザードが、ペアリングの手順を一つずつ案内します。</string>
     <string name="bt_no_computers">ペアリング済みの端末にコンピューターがありません。下からすべての端末を表示するか、使用する端末にスターを付けてください。</string>
@@ -103,6 +107,10 @@
     <string name="bt_unstar">お気に入りから削除</string>
     <string name="bt_connecting">%1$sに接続しています…</string>
     <string name="bt_connected">✓ %1$sに接続しました</string>
+    <string name="bt_offer_title">%1$sに接続しますか？</string>
+    <string name="bt_offer_body">%1$sがこの端末に接続しようとしていますが、あなたが選んだコンピューターではありません。入力したいコンピューターである場合のみ接続してください。</string>
+    <string name="bt_offer_connect">接続</string>
+    <string name="bt_offer_decline">これではない</string>
     <string name="bt_layout_heading">あなたのコンピューター（端末ではありません）のキーボードレイアウト:</string>
     <string name="bt_layout_warning">キーコードを解釈するのはコンピューター側です — レイアウトを間違えると、@ \" ? のような文字が気づかないうちに別の文字に変わってしまいます。</string>
     <string name="bt_selected_layout">選択したレイアウト: %1$s</string>
@@ -614,7 +622,6 @@
     <string name="setup_prep_bt_on">Bluetoothがオン</string>
     <string name="setup_prep_bt_on_button">オンにする</string>
     <string name="setup_prep_hid">端末がキーボードとして使用可能</string>
-    <string name="setup_prep_hid_slow">時間がかかっていますか？ Bluetoothを一度オフにしてから、もう一度オンにしてください。</string>
     <string name="setup_pair_title">コンピューターとペアリング</string>
     <string name="setup_pair_choice_body">この端末はすでにコンピューターとペアリングされています。どうしますか？</string>
     <string name="setup_pair_existing">コンピューターはペアリング済みです</string>
@@ -633,6 +640,7 @@
     <string name="setup_pair_visible_warning">Sekuvoが端末を自動で検出可能にすることはできません。下のボタンで端末のBluetooth設定を開き、「新しいデバイスとペア設定」が表示されている場合はタップしてください。端末が検出可能になるのは、そのペアリング画面が開いている間だけです。コンピューターの一覧に端末の名前が表示されたら、すぐにこの画面に戻ってください — Sekuvoがバックグラウンドにある間は、コンピューターは端末をキーボードとして認識できません。</string>
     <string name="setup_pair_step3">Sekuvoに戻りましたか？ ではペアリングしましょう</string>
     <string name="setup_pair_step3_body">この画面を開いたまま、コンピューターで端末の名前をクリックしてください。両方の画面に同じコードが表示されたら、必ず両方で確認してください。</string>
+    <string name="setup_pair_unknown_device_hint">コンピューターの一覧に端末の名前がありませんか？先にステップ2を行ってください。名前のない項目や、不明なデバイスとして表示される項目は選ばないでください。</string>
     <string name="setup_pair_returned">✓ Sekuvoに戻りました — コンピューターで端末の名前をクリックしてください。</string>
     <string name="setup_pair_macos_assistant">Macで「キーボード設定アシスタント」が開いた場合は、閉じてください。</string>
     <string name="setup_pair_waiting">コンピューターからのペアリングを待っています…</string>

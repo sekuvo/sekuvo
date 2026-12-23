@@ -65,6 +65,9 @@
     <string name="bt_err_unsupported">Ponsel ini tidak mendukung fitur keyboard Bluetooth (HID).</string>
     <string name="bt_err_register">Gagal mendaftarkan HID — mungkin ponsel tidak mendukungnya.</string>
     <string name="bt_err_connect">Tidak bisa memulai koneksi. Apakah Bluetooth perangkat lain aktif?</string>
+    <string name="bt_err_bonding">Pemasangan dengan %1$s belum selesai. Hapus pemasangan di kedua sisi (ponsel ini dan komputer), lalu pasangkan lagi dengan wizard penyiapan.</string>
+    <string name="bt_err_connect_refused">%1$s tidak menerima koneksi. Pastikan Bluetooth-nya aktif dan perangkat itu ada di dekatmu. Jika masih gagal, hapus pemasangan di kedua sisi lalu pasangkan lagi dengan wizard penyiapan.</string>
+    <string name="bt_err_register_stuck">Bluetooth ponsel tidak selesai menyiapkan keyboard. Ketuk “Coba lagi”. Jika tidak berhasil, matikan Bluetooth lalu nyalakan lagi; jika masih gagal, mulai ulang ponsel.</string>
     <string name="bt_err_no_link">Tidak ada koneksi — pilih perangkat lagi.</string>
     <string name="bt_err_queue">Antrean pengiriman Bluetooth berhenti merespons; pengetikan berhenti di karakter %1$d. Pilih kecepatan yang lebih rendah.</string>
 
@@ -93,6 +96,7 @@
     <string name="bt_title">Mengetik di komputer: %1$s</string>
     <string name="bt_permission_required">Izin Bluetooth diperlukan. Fitur ini tidak bisa berfungsi tanpanya.</string>
     <string name="bt_preparing">Menyiapkan keyboard Bluetooth…</string>
+    <string name="bt_retry">Coba lagi</string>
     <string name="bt_pick_computer">Pilih komputermu (harus sudah dipasangkan dengan ponsel melalui Bluetooth):</string>
     <string name="bt_no_bonded_devices">Belum ada perangkat yang dipasangkan. Pengaturan → Wizard penyiapan Bluetooth memandumu melakukan pemasangan langkah demi langkah.</string>
     <string name="bt_no_computers">Tidak ada komputer di antara perangkat yang dipasangkan. Tampilkan semua perangkat di bawah, atau beri bintang pada yang kamu pakai.</string>
@@ -103,6 +107,10 @@
     <string name="bt_unstar">Hapus dari favorit</string>
     <string name="bt_connecting">Menghubungkan ke %1$s…</string>
     <string name="bt_connected">✓ %1$s terhubung</string>
+    <string name="bt_offer_title">Hubungkan ke %1$s?</string>
+    <string name="bt_offer_body">%1$s ingin terhubung ke ponsel ini, tetapi kamu tidak memilihnya. Hubungkan hanya jika ini komputer tempat kamu ingin mengetik.</string>
+    <string name="bt_offer_connect">Hubungkan</string>
+    <string name="bt_offer_decline">Bukan ini</string>
     <string name="bt_layout_heading">Tata letak keyboard KOMPUTERMU (bukan ponsel):</string>
     <string name="bt_layout_warning">Komputer yang menafsirkan kode tombol — memilih tata letak yang salah mengubah karakter seperti @ \" ? menjadi karakter lain tanpa disadari.</string>
     <string name="bt_selected_layout">Tata letak terpilih: %1$s</string>
@@ -615,7 +623,6 @@
     <string name="setup_prep_bt_on">Bluetooth aktif</string>
     <string name="setup_prep_bt_on_button">Aktifkan</string>
     <string name="setup_prep_hid">Ponsel siap sebagai keyboard</string>
-    <string name="setup_prep_hid_slow">Butuh waktu lama? Matikan Bluetooth, lalu nyalakan lagi.</string>
     <string name="setup_pair_title">Pasangkan dengan komputer</string>
     <string name="setup_pair_choice_body">Ponsel ini sudah dipasangkan dengan komputer. Apa yang ingin kamu lakukan?</string>
     <string name="setup_pair_existing">Komputerku sudah dipasangkan</string>
@@ -634,6 +641,7 @@
     <string name="setup_pair_visible_warning">Sekuvo tidak bisa membuat ponsel terlihat dengan sendirinya. Buka pengaturan Bluetooth ponsel dengan tombol di bawah dan, jika kamu melihatnya, ketuk “Sambungkan perangkat baru”: ponsel hanya terlihat selama layar pemasangan itu terbuka. Begitu nama ponselmu muncul di daftar komputer, segera kembali ke layar ini — selama Sekuvo berada di latar belakang, komputer tidak bisa melihat ponsel sebagai keyboard.</string>
     <string name="setup_pair_step3">Sudah kembali ke Sekuvo? Sekarang pasangkan</string>
     <string name="setup_pair_step3_body">Dengan layar ini tetap terbuka, klik nama ponselmu di komputer. Jika kode yang sama muncul di kedua layar, konfirmasi di KEDUA sisi.</string>
+    <string name="setup_pair_unknown_device_hint">Nama ponselmu tidak ada di daftar komputer? Lakukan langkah 2 dulu. Jangan pilih entri tanpa nama atau yang muncul sebagai perangkat tidak dikenal.</string>
     <string name="setup_pair_returned">✓ Kamu sudah kembali ke Sekuvo — sekarang klik nama ponselmu di komputer.</string>
     <string name="setup_pair_macos_assistant">Jika Asisten Pengaturan Papan Ketik terbuka di Mac, tutup saja.</string>
     <string name="setup_pair_waiting">Menunggu komputer memasangkan…</string>

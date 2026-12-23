@@ -65,6 +65,9 @@
     <string name="bt_err_unsupported">Ce téléphone ne prend pas en charge le profil clavier Bluetooth (HID).</string>
     <string name="bt_err_register">Échec de l\'enregistrement HID — le téléphone ne le prend peut-être pas en charge.</string>
     <string name="bt_err_connect">Impossible de démarrer la connexion. Le Bluetooth de l\'autre appareil est-il activé ?</string>
+    <string name="bt_err_bonding">L\'appairage avec %1$s est resté inachevé. Supprime l\'appairage des deux côtés (ce téléphone et l\'ordinateur), puis réappaire avec l\'assistant de configuration.</string>
+    <string name="bt_err_connect_refused">%1$s n\'a pas accepté la connexion. Vérifie que son Bluetooth est activé et qu\'il est à proximité. Si ça échoue encore, supprime l\'appairage des deux côtés et réappaire avec l\'assistant de configuration.</string>
+    <string name="bt_err_register_stuck">Le Bluetooth du téléphone n\'a pas fini de préparer le clavier. Touche « Réessayer ». Si ça ne suffit pas, désactive puis réactive le Bluetooth ; si ça ne marche toujours pas, redémarre le téléphone.</string>
     <string name="bt_err_no_link">Aucune connexion — choisis à nouveau l\'appareil.</string>
     <string name="bt_err_queue">La file d\'envoi Bluetooth ne répond plus ; la saisie s\'est arrêtée au caractère %1$d. Choisis une vitesse plus lente.</string>
 
@@ -93,6 +96,7 @@
     <string name="bt_title">Saisir sur l\'ordinateur : %1$s</string>
     <string name="bt_permission_required">La permission Bluetooth est requise. Cette fonction ne peut pas fonctionner sans elle.</string>
     <string name="bt_preparing">Préparation du clavier Bluetooth…</string>
+    <string name="bt_retry">Réessayer</string>
     <string name="bt_pick_computer">Choisis ton ordinateur (il doit déjà être appairé au téléphone par Bluetooth) :</string>
     <string name="bt_no_bonded_devices">Aucun appareil appairé pour l\'instant. Paramètres → Assistant de configuration Bluetooth t\'accompagne pas à pas dans l\'appairage.</string>
     <string name="bt_no_computers">Aucun ordinateur parmi les appareils appairés. Affiche tous les appareils ci-dessous, ou mets une étoile sur celui que tu utilises.</string>
@@ -103,6 +107,10 @@
     <string name="bt_unstar">Retirer des favoris</string>
     <string name="bt_connecting">Connexion à %1$s…</string>
     <string name="bt_connected">✓ %1$s connecté</string>
+    <string name="bt_offer_title">Se connecter à %1$s ?</string>
+    <string name="bt_offer_body">%1$s veut se connecter à ce téléphone, mais tu ne l\'as pas choisi. Connecte-le seulement si c\'est l\'ordinateur sur lequel tu veux écrire.</string>
+    <string name="bt_offer_connect">Connecter</string>
+    <string name="bt_offer_decline">Pas celui-ci</string>
     <string name="bt_layout_heading">Disposition du clavier de TON ORDINATEUR (pas celle du téléphone) :</string>
     <string name="bt_layout_warning">L\'ordinateur interprète les codes de touche — si tu choisis la mauvaise disposition, des caractères comme @ \" ? se transforment silencieusement en d\'autres.</string>
     <string name="bt_selected_layout">Disposition sélectionnée : %1$s</string>
@@ -621,7 +629,6 @@
     <string name="setup_prep_bt_on">Le Bluetooth est activé</string>
     <string name="setup_prep_bt_on_button">Activer</string>
     <string name="setup_prep_hid">Le téléphone est prêt à servir de clavier</string>
-    <string name="setup_prep_hid_slow">Ça prend du temps ? Désactive puis réactive le Bluetooth.</string>
     <string name="setup_pair_title">Appairer avec l\'ordinateur</string>
     <string name="setup_pair_choice_body">Ce téléphone est déjà appairé à un ordinateur. Que veux-tu faire ?</string>
     <string name="setup_pair_existing">Mon ordinateur est déjà appairé</string>
@@ -640,6 +647,7 @@
     <string name="setup_pair_visible_warning">Sekuvo ne peut pas rendre le téléphone visible tout seul. Ouvre les paramètres Bluetooth du téléphone avec le bouton ci-dessous et, si tu le vois, touche « Associer un nouvel appareil » : le téléphone n\'est visible que tant que l\'écran d\'appairage est ouvert. Dès que le nom de ton téléphone apparaît dans la liste de l\'ordinateur, reviens immédiatement sur cet écran — tant que Sekuvo est en arrière-plan, l\'ordinateur ne peut pas voir le téléphone comme un clavier.</string>
     <string name="setup_pair_step3">De retour dans Sekuvo ? Appaire maintenant</string>
     <string name="setup_pair_step3_body">Garde cet écran ouvert et clique sur le nom de ton téléphone sur l\'ordinateur. Si le même code s\'affiche sur les deux écrans, confirme des DEUX côtés.</string>
+    <string name="setup_pair_unknown_device_hint">Le nom de ton téléphone n\'apparaît pas dans la liste de l\'ordinateur ? Fais d\'abord l\'étape 2. Ne choisis pas une entrée sans nom ou affichée comme appareil inconnu.</string>
     <string name="setup_pair_returned">✓ Tu es de retour dans Sekuvo — clique maintenant sur le nom de ton téléphone sur l\'ordinateur.</string>
     <string name="setup_pair_macos_assistant">Si l\'Assistant de configuration du clavier s\'ouvre sur le Mac, ferme-le.</string>
     <string name="setup_pair_waiting">En attente de l\'appairage par l\'ordinateur…</string>

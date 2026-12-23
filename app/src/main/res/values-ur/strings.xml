@@ -65,6 +65,9 @@
     <string name="bt_err_unsupported">یہ فون بلوٹوتھ کی بورڈ فیچر (HID) کو سپورٹ نہیں کرتا۔</string>
     <string name="bt_err_register">HID رجسٹر کرنے میں ناکامی — شاید فون اسے سپورٹ نہیں کرتا۔</string>
     <string name="bt_err_connect">کنکشن شروع نہیں ہو سکا۔ کیا دوسرے ڈیوائس کا بلوٹوتھ آن ہے؟</string>
+    <string name="bt_err_bonding">%1$s کے ساتھ جوڑا بنانے کا عمل ادھورا رہ گیا۔ دونوں طرف (یہ فون اور کمپیوٹر) سے جوڑا ہٹائیں، پھر سیٹ اپ ویزرڈ سے دوبارہ جوڑا بنائیں۔</string>
+    <string name="bt_err_connect_refused">%1$s نے کنکشن قبول نہیں کیا۔ دیکھیں کہ اس کا بلوٹوتھ آن ہے اور وہ قریب ہے۔ پھر بھی نہ ہو تو دونوں طرف سے جوڑا ہٹا کر سیٹ اپ ویزرڈ سے دوبارہ جوڑا بنائیں۔</string>
+    <string name="bt_err_register_stuck">فون کا بلوٹوتھ کی بورڈ کی تیاری مکمل نہیں کر سکا۔ «دوبارہ کوشش کریں» پر ٹیپ کریں۔ اگر اس سے بات نہ بنے تو بلوٹوتھ بند کر کے دوبارہ آن کریں؛ پھر بھی نہ ہو تو فون ری اسٹارٹ کریں۔</string>
     <string name="bt_err_no_link">کوئی کنکشن نہیں — دوبارہ ڈیوائس منتخب کریں۔</string>
     <string name="bt_err_queue">بلوٹوتھ بھیجنے کی قطار جواب دینا بند کر گئی؛ ٹائپنگ حرف %1$d پر رک گئی۔ کم رفتار منتخب کریں۔</string>
 
@@ -93,6 +96,7 @@
     <string name="bt_title">کمپیوٹر میں ٹائپنگ: %1$s</string>
     <string name="bt_permission_required">بلوٹوتھ کی اجازت درکار ہے۔ اس کے بغیر یہ فیچر کام نہیں کرے گا۔</string>
     <string name="bt_preparing">بلوٹوتھ کی بورڈ تیار کیا جا رہا ہے…</string>
+    <string name="bt_retry">دوبارہ کوشش کریں</string>
     <string name="bt_pick_computer">اپنا کمپیوٹر منتخب کریں (یہ پہلے سے فون کے ساتھ بلوٹوتھ کے ذریعے جوڑا ہونا چاہیے):</string>
     <string name="bt_no_bonded_devices">ابھی تک کوئی جوڑا شدہ ڈیوائس نہیں۔ سیٹنگز ← بلوٹوتھ سیٹ اپ ویزرڈ مرحلہ وار جوڑا بنانے میں آپ کی رہنمائی کرتا ہے۔</string>
     <string name="bt_no_computers">جوڑا شدہ ڈیوائسز میں کوئی کمپیوٹر نہیں۔ نیچے تمام ڈیوائسز دکھائیں، یا جو آپ استعمال کرتے ہیں اسے ستارہ لگائیں۔</string>
@@ -103,6 +107,10 @@
     <string name="bt_unstar">پسندیدہ سے ہٹائیں</string>
     <string name="bt_connecting">%1$s سے رابطہ ہو رہا ہے…</string>
     <string name="bt_connected">✓ %1$s منسلک</string>
+    <string name="bt_offer_title">%1$s سے منسلک کریں؟</string>
+    <string name="bt_offer_body">%1$s اس فون سے منسلک ہونا چاہتا ہے، لیکن آپ نے اسے منتخب نہیں کیا۔ صرف تب منسلک کریں جب یہی وہ کمپیوٹر ہو جس میں آپ ٹائپ کرنا چاہتے ہیں۔</string>
+    <string name="bt_offer_connect">منسلک کریں</string>
+    <string name="bt_offer_decline">یہ نہیں</string>
     <string name="bt_layout_heading">آپ کے کمپیوٹر کا کی بورڈ لے آؤٹ (فون کا نہیں):</string>
     <string name="bt_layout_warning">کمپیوٹر خود کی کوڈز کی تشریح کرتا ہے — غلط لے آؤٹ منتخب کرنے سے @ \" ? جیسے حروف خاموشی سے کچھ اور بن جاتے ہیں۔</string>
     <string name="bt_selected_layout">منتخب لے آؤٹ: %1$s</string>
@@ -621,7 +629,6 @@
     <string name="setup_prep_bt_on">بلوٹوتھ آن ہے</string>
     <string name="setup_prep_bt_on_button">آن کریں</string>
     <string name="setup_prep_hid">فون کی بورڈ کے طور پر تیار ہے</string>
-    <string name="setup_prep_hid_slow">زیادہ دیر لگ رہی ہے؟ بلوٹوتھ بند کر کے دوبارہ آن کریں۔</string>
     <string name="setup_pair_title">کمپیوٹر کے ساتھ جوڑا بنائیں</string>
     <string name="setup_pair_choice_body">یہ فون پہلے سے ایک کمپیوٹر کے ساتھ جوڑا ہوا ہے۔ آپ کیا کرنا چاہیں گے؟</string>
     <string name="setup_pair_existing">میرا کمپیوٹر پہلے سے جوڑا ہوا ہے</string>
@@ -640,6 +647,7 @@
     <string name="setup_pair_visible_warning">Sekuvo خود سے فون کو قابلِ دریافت نہیں بنا سکتا۔ نیچے دیے گئے بٹن سے فون کی بلوٹوتھ سیٹنگز کھولیں اور اگر «نئے آلہ کا جوڑا بنائیں» نظر آئے تو اسے دبائیں: فون صرف اسی وقت نظر آتا ہے جب وہ جوڑا بنانے کی اسکرین کھلی ہو۔ جیسے ہی کمپیوٹر کی فہرست میں آپ کے فون کا نام ظاہر ہو، فوراً اس اسکرین پر واپس آئیں — جب تک Sekuvo بیک گراؤنڈ میں ہو، کمپیوٹر فون کو کی بورڈ کے طور پر نہیں دیکھ سکتا۔</string>
     <string name="setup_pair_step3">Sekuvo میں واپس آ گئے؟ اب جوڑا بنائیں</string>
     <string name="setup_pair_step3_body">یہ اسکرین کھلی رکھتے ہوئے کمپیوٹر پر اپنے فون کے نام پر کلک کریں۔ اگر دونوں اسکرینوں پر ایک ہی کوڈ ظاہر ہو تو دونوں طرف تصدیق کریں۔</string>
+    <string name="setup_pair_unknown_device_hint">کمپیوٹر کی فہرست میں آپ کے فون کا نام نہیں ہے؟ پہلے مرحلہ 2 مکمل کریں۔ بغیر نام والا یا نامعلوم ڈیوائس کے طور پر دکھایا گیا اندراج منتخب نہ کریں۔</string>
     <string name="setup_pair_returned">✓ آپ Sekuvo میں واپس آ گئے ہیں — اب کمپیوٹر پر اپنے فون کے نام پر کلک کریں۔</string>
     <string name="setup_pair_macos_assistant">اگر Mac پر Keyboard Setup Assistant کھل جائے تو اسے بند کر دیں۔</string>
     <string name="setup_pair_waiting">کمپیوٹر کی طرف سے جوڑا بننے کا انتظار ہے…</string>

@@ -72,6 +72,9 @@
     <string name="bt_err_unsupported">This phone does not support the Bluetooth keyboard (HID) profile.</string>
     <string name="bt_err_register">HID registration failed — the phone may not support it.</string>
     <string name="bt_err_connect">Could not start the connection. Is the other device\'s Bluetooth on?</string>
+    <string name="bt_err_bonding">Pairing with %1$s was left unfinished. Remove the pairing on both sides (this phone and the computer), then pair again with the setup wizard.</string>
+    <string name="bt_err_connect_refused">%1$s did not accept the connection. Check that its Bluetooth is on and that it is nearby. If it still fails, remove the pairing on both sides and pair again with the setup wizard.</string>
+    <string name="bt_err_register_stuck">The phone\'s Bluetooth did not finish setting up the keyboard. Tap “Try again”. If that does not help, turn Bluetooth off and on again; if it still fails, restart the phone.</string>
     <string name="bt_err_no_link">No connection — pick the device again.</string>
     <string name="bt_err_queue">The Bluetooth send queue stopped responding; typing stopped at character %1$d. Choose a slower speed.</string>
 
@@ -100,6 +103,7 @@
     <string name="bt_title">Type to computer: %1$s</string>
     <string name="bt_permission_required">Bluetooth permission is required. This feature cannot work without it.</string>
     <string name="bt_preparing">Preparing the Bluetooth keyboard…</string>
+    <string name="bt_retry">Try again</string>
     <string name="bt_pick_computer">Pick your computer (it must already be paired with the phone over Bluetooth):</string>
     <string name="bt_no_bonded_devices">No paired devices yet. Settings → Bluetooth setup wizard walks you through pairing step by step.</string>
     <string name="bt_no_computers">No computers among the paired devices. Show all devices below, or star the one you use.</string>
@@ -110,6 +114,10 @@
     <string name="bt_unstar">Remove from favorites</string>
     <string name="bt_connecting">Connecting to %1$s…</string>
     <string name="bt_connected">✓ %1$s connected</string>
+    <string name="bt_offer_title">Connect to %1$s?</string>
+    <string name="bt_offer_body">%1$s wants to connect to this phone, but you did not choose it. Connect only if this is the computer you want to type into.</string>
+    <string name="bt_offer_connect">Connect</string>
+    <string name="bt_offer_decline">Not this one</string>
     <string name="bt_layout_heading">YOUR COMPUTER\'S keyboard layout (not the phone\'s):</string>
     <string name="bt_layout_warning">The computer interprets the key codes — if you pick the wrong layout, characters like @ \" ? SILENTLY turn into other ones.</string>
     <string name="bt_selected_layout">Selected layout: %1$s</string>
@@ -630,7 +638,6 @@
     <string name="setup_prep_bt_on">Bluetooth is on</string>
     <string name="setup_prep_bt_on_button">Turn on</string>
     <string name="setup_prep_hid">The phone is ready as a keyboard</string>
-    <string name="setup_prep_hid_slow">Taking long? Turn Bluetooth off and on again.</string>
     <string name="setup_pair_title">Pair with the computer</string>
     <string name="setup_pair_choice_body">This phone is already paired with a computer. What would you like to do?</string>
     <string name="setup_pair_existing">My computer is already paired</string>
@@ -649,6 +656,7 @@
     <string name="setup_pair_visible_warning">Sekuvo can\'t make the phone visible on its own. Open the phone\'s Bluetooth settings with the button below and, if you see it, tap “Pair new device”: the phone is visible only while that pairing screen is open. As soon as your phone\'s name appears in the computer\'s list, come straight back to this screen — while Sekuvo is in the background, the computer can\'t see the phone as a keyboard.</string>
     <string name="setup_pair_step3">Back in Sekuvo? Now pair</string>
     <string name="setup_pair_step3_body">With this screen open, click your phone\'s name on the computer. If the same code appears on both screens, confirm on BOTH sides.</string>
+    <string name="setup_pair_unknown_device_hint">Your phone\'s name is not in the computer\'s list? Do step 2 first. Do not pick an entry shown without a name or as “Unknown device”.</string>
     <string name="setup_pair_returned">✓ You\'re back in Sekuvo — now click your phone\'s name on the computer.</string>
     <string name="setup_pair_macos_assistant">If the Keyboard Setup Assistant opens on the Mac, close it.</string>
     <string name="setup_pair_waiting">Waiting for the computer to pair…</string>

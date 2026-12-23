@@ -65,6 +65,9 @@
     <string name="bt_err_unsupported">এই ফোনটি ব্লুটুথ কীবোর্ড (HID) প্রোফাইল সমর্থন করে না।</string>
     <string name="bt_err_register">HID নিবন্ধন ব্যর্থ হয়েছে — ফোনটি এটি সমর্থন নাও করতে পারে।</string>
     <string name="bt_err_connect">সংযোগ শুরু করা যায়নি। অন্য ডিভাইসের ব্লুটুথ কি চালু আছে?</string>
+    <string name="bt_err_bonding">%1$s-এর সাথে জোড়া লাগানো অসম্পূর্ণ রয়ে গেছে। দুই পাশ থেকেই (এই ফোন ও কম্পিউটার) জোড়া সরিয়ে দিন, তারপর সেটআপ উইজার্ড দিয়ে আবার জোড়া লাগান।</string>
+    <string name="bt_err_connect_refused">%1$s সংযোগটি গ্রহণ করেনি। দেখুন তার ব্লুটুথ চালু আছে কি না এবং সেটি কাছাকাছি আছে কি না। তবুও না হলে দুই পাশ থেকেই জোড়া সরিয়ে সেটআপ উইজার্ড দিয়ে আবার জোড়া লাগান।</string>
+    <string name="bt_err_register_stuck">ফোনের ব্লুটুথ কীবোর্ড প্রস্তুত করা শেষ করতে পারেনি। “আবার চেষ্টা করুন”-এ ট্যাপ করুন। তাতে না হলে ব্লুটুথ বন্ধ করে আবার চালু করুন; তবুও না হলে ফোনটি রিস্টার্ট করুন।</string>
     <string name="bt_err_no_link">কোনো সংযোগ নেই — আবার ডিভাইস বেছে নিন।</string>
     <string name="bt_err_queue">ব্লুটুথ পাঠানোর সারি সাড়া দেওয়া বন্ধ করেছে; %1$d নম্বর অক্ষরে টাইপিং থেমে গেছে। ধীরগতি বেছে নিন।</string>
 
@@ -93,6 +96,7 @@
     <string name="bt_title">কম্পিউটারে টাইপ করুন: %1$s</string>
     <string name="bt_permission_required">ব্লুটুথ অনুমতি প্রয়োজন। এটি ছাড়া এই ফিচার কাজ করবে না।</string>
     <string name="bt_preparing">ব্লুটুথ কীবোর্ড প্রস্তুত হচ্ছে…</string>
+    <string name="bt_retry">আবার চেষ্টা করুন</string>
     <string name="bt_pick_computer">আপনার কম্পিউটার বেছে নিন (এটি আগে থেকেই ফোনের সাথে ব্লুটুথে জোড়া থাকতে হবে):</string>
     <string name="bt_no_bonded_devices">এখনও কোনো জোড়া লাগানো ডিভাইস নেই। সেটিংস → ব্লুটুথ সেটআপ উইজার্ড ধাপে ধাপে আপনাকে জোড়া লাগানোর পথ দেখাবে।</string>
     <string name="bt_no_computers">জোড়া লাগানো ডিভাইসগুলোর মধ্যে কোনো কম্পিউটার নেই। নিচে সব ডিভাইস দেখান, অথবা যেটি ব্যবহার করেন সেটিতে তারা চিহ্ন দিন।</string>
@@ -103,6 +107,10 @@
     <string name="bt_unstar">প্রিয় থেকে সরান</string>
     <string name="bt_connecting">%1$s-এর সাথে সংযুক্ত হচ্ছে…</string>
     <string name="bt_connected">✓ %1$s সংযুক্ত হয়েছে</string>
+    <string name="bt_offer_title">%1$s-এর সাথে সংযোগ করবেন?</string>
+    <string name="bt_offer_body">%1$s এই ফোনের সাথে সংযোগ করতে চাইছে, কিন্তু আপনি এটি বেছে নেননি। শুধু তখনই সংযোগ করুন, যদি এটিই সেই কম্পিউটার হয় যেখানে আপনি টাইপ করতে চান।</string>
+    <string name="bt_offer_connect">সংযোগ করুন</string>
+    <string name="bt_offer_decline">এটি নয়</string>
     <string name="bt_layout_heading">আপনার কম্পিউটারের কীবোর্ড লেআউট (ফোনের নয়):</string>
     <string name="bt_layout_warning">কী-কোডগুলো কম্পিউটার নিজের মতো বুঝে নেয় — ভুল লেআউট বেছে নিলে @ \" ? এর মতো অক্ষর নিঃশব্দে অন্য অক্ষরে বদলে যায়।</string>
     <string name="bt_selected_layout">বেছে নেওয়া লেআউট: %1$s</string>
@@ -621,7 +629,6 @@
     <string name="setup_prep_bt_on">ব্লুটুথ চালু আছে</string>
     <string name="setup_prep_bt_on_button">চালু করুন</string>
     <string name="setup_prep_hid">ফোনটি কীবোর্ড হিসেবে প্রস্তুত</string>
-    <string name="setup_prep_hid_slow">অনেক সময় লাগছে? ব্লুটুথ বন্ধ করে আবার চালু করুন।</string>
     <string name="setup_pair_title">কম্পিউটারের সাথে জোড়া লাগান</string>
     <string name="setup_pair_choice_body">এই ফোনটি আগে থেকেই একটি কম্পিউটারের সাথে জোড়া লাগানো আছে। আপনি কী করতে চান?</string>
     <string name="setup_pair_existing">আমার কম্পিউটার আগে থেকেই জোড়া লাগানো</string>
@@ -640,6 +647,7 @@
     <string name="setup_pair_visible_warning">Sekuvo নিজে থেকে ফোনটি দৃশ্যমান করতে পারে না। নিচের বোতাম দিয়ে ফোনের ব্লুটুথ সেটিংস খুলুন এবং “নতুন ডিভাইস পেয়ার করুন” দেখতে পেলে সেটিতে চাপুন: শুধু সেই জোড়া লাগানোর স্ক্রিন খোলা থাকা অবস্থাতেই ফোনটি দৃশ্যমান থাকে। কম্পিউটারের তালিকায় আপনার ফোনের নাম দেখা দেওয়ামাত্র সঙ্গে সঙ্গে এই স্ক্রিনে ফিরে আসুন — Sekuvo ব্যাকগ্রাউন্ডে থাকলে কম্পিউটার ফোনটিকে কীবোর্ড হিসেবে দেখতে পায় না।</string>
     <string name="setup_pair_step3">Sekuvo-তে ফিরেছেন? এবার জোড়া লাগান</string>
     <string name="setup_pair_step3_body">এই স্ক্রিনটি খোলা রেখে কম্পিউটারে আপনার ফোনের নামে ক্লিক করুন। দুই স্ক্রিনেই একই কোড দেখা গেলে, দুই পাশেই নিশ্চিত করুন।</string>
+    <string name="setup_pair_unknown_device_hint">কম্পিউটারের তালিকায় আপনার ফোনের নাম নেই? আগে ধাপ ২ করুন। নামহীন বা অজানা ডিভাইস হিসেবে দেখানো কোনো এন্ট্রি বেছে নেবেন না।</string>
     <string name="setup_pair_returned">✓ আপনি Sekuvo-তে ফিরে এসেছেন — এবার কম্পিউটারে আপনার ফোনের নামে ক্লিক করুন।</string>
     <string name="setup_pair_macos_assistant">Mac-এ কীবোর্ড সেটআপ সহায়ক খুললে সেটি বন্ধ করে দিন।</string>
     <string name="setup_pair_waiting">কম্পিউটার থেকে জোড়া লাগানোর অপেক্ষা চলছে…</string>

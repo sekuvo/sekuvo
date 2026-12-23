@@ -66,6 +66,9 @@
     <string name="bt_err_unsupported">Bu telefon Bluetooth klavye (HID) profilini desteklemiyor.</string>
     <string name="bt_err_register">HID kaydı başarısız — telefon desteklemiyor olabilir.</string>
     <string name="bt_err_connect">Bağlantı başlatılamadı. Cihazın Bluetooth\'u açık mı?</string>
+    <string name="bt_err_bonding">%1$s ile eşleşme yarım kalmış. Eşleşmeyi iki taraftan da kaldır (bu telefonda ve bilgisayarda), sonra kurulum sihirbazıyla yeniden eşleştir.</string>
+    <string name="bt_err_connect_refused">%1$s bağlantıyı kabul etmedi. Bluetooth\'unun açık olduğuna ve yakında olduğuna bak. Yine olmazsa eşleşmeyi iki taraftan da kaldırıp kurulum sihirbazıyla yeniden eşleştir.</string>
+    <string name="bt_err_register_stuck">Telefonun Bluetooth\'u klavye kaydını tamamlamadı. “Tekrar dene”ye dokun. Olmazsa Bluetooth\'u kapatıp yeniden aç; yine olmazsa telefonu yeniden başlat.</string>
     <string name="bt_err_no_link">Bağlantı yok — cihazı yeniden seç.</string>
     <string name="bt_err_queue">Bluetooth gönderim kuyruğu yanıt vermedi; yazma %1$d. karakterde durdu. Daha yavaş bir hız seç.</string>
 
@@ -94,6 +97,7 @@
     <string name="bt_title">Bilgisayara yaz: %1$s</string>
     <string name="bt_permission_required">Bluetooth izni gerekli. İzin vermeden bu özellik çalışamaz.</string>
     <string name="bt_preparing">Bluetooth klavye hazırlanıyor…</string>
+    <string name="bt_retry">Tekrar dene</string>
     <string name="bt_pick_computer">Bilgisayarını seç (önce telefonla Bluetooth\'tan eşleştirilmiş olmalı):</string>
     <string name="bt_no_bonded_devices">Henüz eşleşmiş cihaz yok. Ayarlar → Bluetooth kurulum sihirbazı eşleştirmeyi adım adım yaptırır.</string>
     <string name="bt_no_computers">Eşleşmiş cihazlar arasında bilgisayar yok. Aşağıdan tüm cihazları göster ya da kullandığını yıldızla.</string>
@@ -104,6 +108,10 @@
     <string name="bt_unstar">Favorilerden çıkar</string>
     <string name="bt_connecting">%1$s cihazına bağlanılıyor…</string>
     <string name="bt_connected">✓ %1$s bağlı</string>
+    <string name="bt_offer_title">%1$s cihazına bağlanılsın mı?</string>
+    <string name="bt_offer_body">%1$s bu telefona bağlanmak istiyor ama onu sen seçmedin. Yalnız yazmak istediğin bilgisayar buysa bağlan.</string>
+    <string name="bt_offer_connect">Bağlan</string>
+    <string name="bt_offer_decline">Bu değil</string>
     <string name="bt_layout_heading">BİLGİSAYARIN klavye düzeni (telefonun değil):</string>
     <string name="bt_layout_warning">Tuş kodlarını bilgisayar yorumlar — yanlış düzen seçersen @ \" ? gibi karakterler SESSİZCE başka karaktere dönüşür.</string>
     <string name="bt_selected_layout">Seçili düzen: %1$s</string>
@@ -622,7 +630,6 @@
     <string name="setup_prep_bt_on">Bluetooth açık</string>
     <string name="setup_prep_bt_on_button">Aç</string>
     <string name="setup_prep_hid">Telefon klavye olarak hazır</string>
-    <string name="setup_prep_hid_slow">Uzun mu sürdü? Bluetooth\'u kapatıp yeniden aç.</string>
     <string name="setup_pair_title">Bilgisayarla eşleştir</string>
     <string name="setup_pair_choice_body">Bu telefon daha önce bir bilgisayarla eşleşmiş. Ne yapalım?</string>
     <string name="setup_pair_existing">Bilgisayarım zaten eşleşmiş</string>
@@ -641,6 +648,7 @@
     <string name="setup_pair_visible_warning">Sekuvo telefonu kendisi görünür yapamaz. Aşağıdaki düğmeyle telefonun Bluetooth ayarlarını aç ve görürsen “Yeni cihaz eşle”ye dokun: telefon yalnız o eşleştirme ekranı açıkken görünür. Telefonunun adı bilgisayarın listesinde çıkar çıkmaz HEMEN bu ekrana dön — Sekuvo arka plandayken bilgisayar telefonu klavye olarak göremez.</string>
     <string name="setup_pair_step3">Sekuvo\'ya döndün mü? Şimdi eşleştir</string>
     <string name="setup_pair_step3_body">Bu ekran açıkken bilgisayarda telefonunun adına tıkla. İki ekranda da aynı kod görünürse İKİ TARAFTA DA onayla.</string>
+    <string name="setup_pair_unknown_device_hint">Bilgisayarın listesinde telefonunun adı yok mu? Önce 2. adımı yap. Adsız ya da “Bilinmeyen cihaz” olarak görünen kaydı seçme.</string>
     <string name="setup_pair_returned">✓ Sekuvo\'dasın — şimdi bilgisayarda telefonunun adına tıkla.</string>
     <string name="setup_pair_macos_assistant">Mac\'te Klavye Kurulum Yardımcısı açılırsa kapat.</string>
     <string name="setup_pair_waiting">Bilgisayardan eşleşme bekleniyor…</string>
