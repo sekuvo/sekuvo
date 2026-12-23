@@ -208,6 +208,7 @@
     <string name="home_import_text">Importar de texto</string>
     <string name="home_add_cd">Adicionar</string>
     <string name="home_search_hint">Pesquisar itens</string>
+    <string name="home_search_clear_cd">Limpar pesquisa</string>
     <string name="home_manage_tags_cd">Gerenciar etiquetas</string>
     <string name="home_empty_vault">Seu cofre está pronto — adicione o primeiro item com o + no canto inferior direito.</string>
     <string name="home_entry_unreadable">Item que não pode ser aberto</string>
@@ -700,4 +701,16 @@
     <string name="edit_brand_search">Pesquisar</string>
     <string name="edit_brand_choose">Escolher um logo</string>
     <string name="edit_brand_note">Os logotipos são marcas de seus donos e aparecem só para você reconhecer suas próprias contas.</string>
+    <string name="edit_brand_custom">Seu próprio ícone</string>
+    <string name="edit_brand_from_image">Adicionar de uma imagem</string>
+    <string name="edit_brand_from_image_note">Fica guardado com criptografia dentro deste item. A foto em si não é mantida.</string>
+    <string name="edit_brand_your_icons">Seus ícones</string>
+    <string name="icon_opening">Abrindo a imagem…</string>
+    <string name="icon_crop_title">Recortar ícone</string>
+    <string name="icon_crop_hint">Arraste para posicionar. Faça pinça ou use os botões para ampliar.</string>
+    <string name="icon_crop_zoom_in">Aproximar</string>
+    <string name="icon_crop_zoom_out">Afastar</string>
+    <string name="icon_crop_use">Usar</string>
+    <string name="icon_error_open">Não foi possível abrir esta imagem. Tente um JPEG ou PNG.</string>
+    <string name="icon_error_too_big">Esta imagem é grande demais (mais de 40 MB).</string>
 </resources>

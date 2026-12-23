@@ -208,6 +208,7 @@
     <string name="home_import_text">从文本导入</string>
     <string name="home_add_cd">添加</string>
     <string name="home_search_hint">搜索条目</string>
+    <string name="home_search_clear_cd">清除搜索</string>
     <string name="home_manage_tags_cd">管理标签</string>
     <string name="home_empty_vault">你的密码库已就绪 — 点击右下角的 + 添加第一个条目。</string>
     <string name="home_entry_unreadable">无法打开的条目</string>
@@ -693,4 +694,16 @@
     <string name="edit_brand_search">搜索</string>
     <string name="edit_brand_choose">选择标志</string>
     <string name="edit_brand_note">标志是其所有者的商标，仅用于帮助你识别自己的账户。</string>
+    <string name="edit_brand_custom">自定义图标</string>
+    <string name="edit_brand_from_image">从图片添加</string>
+    <string name="edit_brand_from_image_note">加密保存在此条目中，不保留原始照片。</string>
+    <string name="edit_brand_your_icons">你的图标</string>
+    <string name="icon_opening">正在打开图片…</string>
+    <string name="icon_crop_title">裁剪图标</string>
+    <string name="icon_crop_hint">拖动以调整位置，双指捏合或使用按钮缩放。</string>
+    <string name="icon_crop_zoom_in">放大</string>
+    <string name="icon_crop_zoom_out">缩小</string>
+    <string name="icon_crop_use">使用</string>
+    <string name="icon_error_open">无法打开此图片，请尝试 JPEG 或 PNG。</string>
+    <string name="icon_error_too_big">此图片太大（超过 40 MB）。</string>
 </resources>

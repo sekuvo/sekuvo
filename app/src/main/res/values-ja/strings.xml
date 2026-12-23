@@ -208,6 +208,7 @@
     <string name="home_import_text">テキストからインポート</string>
     <string name="home_add_cd">追加</string>
     <string name="home_search_hint">アイテムを検索</string>
+    <string name="home_search_clear_cd">検索をクリア</string>
     <string name="home_manage_tags_cd">タグを管理</string>
     <string name="home_empty_vault">保管庫の準備ができました — 右下の+で最初のアイテムを追加してください。</string>
     <string name="home_entry_unreadable">開けないアイテム</string>
@@ -693,4 +694,16 @@
     <string name="edit_brand_search">検索</string>
     <string name="edit_brand_choose">ロゴを選択</string>
     <string name="edit_brand_note">ロゴは各所有者の商標であり、ご自身のアカウントを見分けるためだけに表示されます。</string>
+    <string name="edit_brand_custom">自分のアイコン</string>
+    <string name="edit_brand_from_image">画像から追加</string>
+    <string name="edit_brand_from_image_note">このアイテム内に暗号化して保存されます。写真そのものは保存されません。</string>
+    <string name="edit_brand_your_icons">あなたのアイコン</string>
+    <string name="icon_opening">画像を開いています…</string>
+    <string name="icon_crop_title">アイコンを切り抜く</string>
+    <string name="icon_crop_hint">ドラッグして位置を決め、ピンチまたはボタンで拡大縮小します。</string>
+    <string name="icon_crop_zoom_in">拡大</string>
+    <string name="icon_crop_zoom_out">縮小</string>
+    <string name="icon_crop_use">使用</string>
+    <string name="icon_error_open">この画像を開けませんでした。JPEG か PNG をお試しください。</string>
+    <string name="icon_error_too_big">この画像は大きすぎます（40 MB 超）。</string>
 </resources>

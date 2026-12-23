@@ -35,6 +35,11 @@ final class VaultModel {
     private(set) var items: [VaultStore.Item] = []
     /// Kayıt kimliği → kurum logosu kimliği; kilitliyken boş.
     private(set) var brandIds: [Int64: String] = [:]
+    /// Kayıt kimliği → kendi ikonunun resmi (Android: `ikonTablosu`); kilitliyken boş.
+    private(set) var iconImages: [Int64: CGImage] = [:]
+    /// Çözülmüş ikonlar (alan metni → resim, okunamayan nil): aynı ikon her
+    /// değişiklikte yeniden çözülmesin. Kilitte boşalır.
+    @ObservationIgnored private var ikonOnbellegi: [String: CGImage?] = [:]
     /// Etiketler, ada göre.
     private(set) var tags: [VaultStore.Tag] = []
     /// Liste sırası (Android: `EntrySort`). Sır değil: UserDefaults'ta durur.
@@ -274,6 +279,8 @@ final class VaultModel {
         items = []
         tags = []
         brandIds = [:]
+        iconImages = [:]
+        ikonOnbellegi = [:]
         state = .locked
     }
 
@@ -509,11 +516,23 @@ final class VaultModel {
 
     private func reload() throws {
         guard let store else { return }
-        // Liste ve logolar tek geçişte: kasa ana iş parçacığında bir kez çözülür.
-        let (liste, markalar) = try store.itemsAndBrands()
+        // Liste, logolar ve kendi ikonları tek geçişte: kasa ana iş parçacığında
+        // bir kez çözülür.
+        let (liste, markalar, ikonlar) = try store.itemsAndBrands()
         items = sort.sorted(liste)
         tags = try store.tags()
         brandIds = markalar
+        var onbellek: [String: CGImage?] = [:]
+        var resimler: [Int64: CGImage] = [:]
+        for (id, metin) in ikonlar {
+            let resim: CGImage?
+            if let r = onbellek[metin] { resim = r }
+            else if let r = ikonOnbellegi[metin] { resim = r; onbellek[metin] = r }
+            else { resim = ikonGoruntusu(metin); onbellek[metin] = resim }
+            if let resim { resimler[id] = resim }
+        }
+        ikonOnbellegi = onbellek
+        iconImages = resimler
     }
 
     func selectSort(_ s: EntrySort) {

@@ -1,6 +1,10 @@
 package com.afgover.vault.ui.screens
 
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -47,6 +51,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,7 +73,10 @@ import com.afgover.vault.data.EntryData
 import com.afgover.vault.data.EntryType
 import com.afgover.vault.data.NoteKind
 import com.afgover.vault.ui.VaultViewModel
+import com.afgover.vault.ikon.ResimCozucu
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -126,6 +134,34 @@ fun EditScreen(
     var kaydedildi by remember { mutableStateOf(false) }
     var ibanOnayi by remember { mutableStateOf(false) }
     var marka by remember { mutableStateOf("") }
+    // Kendi ikonu (base64 PNG, "" = yok). Resim seçilince önce yalıtılmış
+    // süreçte çözülür ([cozuluyor]), sonra kırpıcı açılır ([kirpilacak]).
+    var ikon by remember { mutableStateOf("") }
+    var cozuluyor by remember { mutableStateOf(false) }
+    var kirpilacak by remember { mutableStateOf<ResimCozucu.HamResim?>(null) }
+    val ikonTablosu by viewModel.ikonTablosu.collectAsState()
+    val baglam = LocalContext.current
+    val kapsam = rememberCoroutineScope()
+    val acilamadiMetni = stringResource(R.string.icon_error_open)
+    val buyukMetni = stringResource(R.string.icon_error_too_big)
+    // Sistemin fotoğraf seçicisi: izin istemez, yalnız seçilen resmi verir
+    // (fotoğraf seçicisi olmayan cihazda kitaplık dosya seçiciye düşer).
+    val resimSecici = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        kapsam.launch {
+            cozuluyor = true
+            val sonuc = try {
+                ResimCozucu.coz(baglam, uri)
+            } finally {
+                cozuluyor = false
+            }
+            when (sonuc) {
+                is ResimCozucu.Sonuc.Tamam -> kirpilacak = sonuc.resim
+                ResimCozucu.Sonuc.CokBuyuk -> Toast.makeText(baglam, buyukMetni, Toast.LENGTH_LONG).show()
+                ResimCozucu.Sonuc.Acilamadi -> Toast.makeText(baglam, acilamadiMetni, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
 
     // Kaydedilmemiş değişiklikte geri çıkış tüm girilenleri kaybettiriyordu
     // (denetim). Alanların anlık özetini yükleme anındaki özetle karşılaştırıp
@@ -133,7 +169,7 @@ fun EditScreen(
     fun snapshot(): String = listOf(
         title, username, password, url, cardholder, cardNumber, expiry, cvv, iban,
         notes, fullName, phone, email, address, quick.toString(), noteKind.name, oncelik,
-        selectedTagIds.sorted().joinToString(","), marka,
+        selectedTagIds.sorted().joinToString(","), marka, ikon,
         customFields.joinToString("|") { it.label + "=" + it.value + ":" + it.type.stable }
     ).joinToString(String(charArrayOf('\u0001')))
 
@@ -193,7 +229,8 @@ fun EditScreen(
                         )
                     ) + originalHistory
                 },
-                brand = marka
+                brand = marka,
+                icon = ikon
             ),
             quick = quick,
             tagIds = selectedTagIds.toList(),
@@ -232,6 +269,7 @@ fun EditScreen(
                 originalHistory.clear()
                 originalHistory.addAll(e.data.passwordHistory)
                 marka = e.data.brand
+                ikon = e.data.icon
             }
             loaded = true
         }
@@ -244,6 +282,15 @@ fun EditScreen(
                 sifreQrTarama = false; sifreZarfi = metin; sifreZarfParolasi = ""
             },
             onCancel = { sifreQrTarama = false }
+        )
+        return
+    }
+
+    kirpilacak?.let { resim ->
+        IkonKirpici(
+            resim,
+            onIptal = { kirpilacak = null },
+            onTamam = { ikon = it; kirpilacak = null }
         )
         return
     }
@@ -540,11 +587,19 @@ fun EditScreen(
             )
 
             Spacer(Modifier.height(12.dp))
-            // Kurum logosu: otomatik (başlık ve adresten) ya da elle seçilen.
+            // Kurum logosu: otomatik (başlık ve adresten), elle seçilen ya da
+            // kullanıcının resimden yaptığı kendi ikonu. Bir logo seçmek ikonu bırakır.
             BrandRow(
                 choice = marka,
                 auto = Brands.match(title, url, "", type == EntryType.CARD, cardNumber),
-                onChoose = { marka = it }
+                ikon = ikon,
+                kutuphane = ikonTablosu.farkli,
+                cozuluyor = cozuluyor,
+                onChoose = { marka = it; ikon = "" },
+                onIkon = { ikon = it },
+                onResimden = {
+                    resimSecici.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }
             )
 
             Spacer(Modifier.height(16.dp))

@@ -95,6 +95,10 @@ class VaultApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Resim çözücünün yalıtılmış süreci (ikon/ResimCozucuServisi) de bu
+        // sınıfla başlar. O süreç yayın alıcısı kaydedemez (sistem reddeder)
+        // ve kasayla ilgili hiçbir şeye dokunmamalı: orada hiçbir şey kurulmaz.
+        if (yalitilmisSurec()) return
         ContextCompat.registerReceiver(
             this,
             screenOffReceiver,
@@ -103,6 +107,16 @@ class VaultApp : Application() {
         )
         getSystemService(DisplayManager::class.java)
             ?.registerDisplayListener(displayListener, null)
+    }
+
+    private fun yalitilmisSurec(): Boolean {
+        if (android.os.Build.VERSION.SDK_INT >= 28) return android.os.Process.isIsolated()
+        val ad = try {
+            java.io.File("/proc/self/cmdline").readText().substringBefore('\u0000')
+        } catch (e: Exception) {
+            ""
+        }
+        return ad.endsWith(":resim")
     }
 
     companion object {

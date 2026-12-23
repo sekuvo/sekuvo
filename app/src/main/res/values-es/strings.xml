@@ -208,6 +208,7 @@
     <string name="home_import_text">Importar desde texto</string>
     <string name="home_add_cd">Añadir</string>
     <string name="home_search_hint">Buscar entradas</string>
+    <string name="home_search_clear_cd">Borrar búsqueda</string>
     <string name="home_manage_tags_cd">Gestionar etiquetas</string>
     <string name="home_empty_vault">Tu bóveda está lista — añade tu primera entrada con el + de abajo a la derecha.</string>
     <string name="home_entry_unreadable">Entrada que no se puede abrir</string>
@@ -700,4 +701,16 @@
     <string name="edit_brand_search">Buscar</string>
     <string name="edit_brand_choose">Elegir un logo</string>
     <string name="edit_brand_note">Los logotipos son marcas de sus propietarios y solo se muestran para que reconozcas tus propias cuentas.</string>
+    <string name="edit_brand_custom">Tu propio icono</string>
+    <string name="edit_brand_from_image">Añadir desde imagen</string>
+    <string name="edit_brand_from_image_note">Se guarda cifrado dentro de esta entrada. La foto en sí no se conserva.</string>
+    <string name="edit_brand_your_icons">Tus iconos</string>
+    <string name="icon_opening">Abriendo la imagen…</string>
+    <string name="icon_crop_title">Recortar icono</string>
+    <string name="icon_crop_hint">Arrastra para colocarla. Pellizca o usa los botones para hacer zoom.</string>
+    <string name="icon_crop_zoom_in">Acercar</string>
+    <string name="icon_crop_zoom_out">Alejar</string>
+    <string name="icon_crop_use">Usar</string>
+    <string name="icon_error_open">No se pudo abrir esta imagen. Prueba con un JPEG o PNG.</string>
+    <string name="icon_error_too_big">Esta imagen es demasiado grande (más de 40 MB).</string>
 </resources>

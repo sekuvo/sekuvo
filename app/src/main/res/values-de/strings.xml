@@ -208,6 +208,7 @@
     <string name="home_import_text">Aus Text importieren</string>
     <string name="home_add_cd">Hinzufügen</string>
     <string name="home_search_hint">Einträge suchen</string>
+    <string name="home_search_clear_cd">Suche löschen</string>
     <string name="home_manage_tags_cd">Tags verwalten</string>
     <string name="home_empty_vault">Dein Tresor ist bereit — füge deinen ersten Eintrag mit + unten rechts hinzu.</string>
     <string name="home_entry_unreadable">Eintrag lässt sich nicht öffnen</string>
@@ -700,4 +701,16 @@
     <string name="edit_brand_search">Suchen</string>
     <string name="edit_brand_choose">Logo wählen</string>
     <string name="edit_brand_note">Logos sind Marken ihrer Inhaber und werden nur angezeigt, damit du deine eigenen Konten erkennst.</string>
+    <string name="edit_brand_custom">Eigenes Symbol</string>
+    <string name="edit_brand_from_image">Aus Bild hinzufügen</string>
+    <string name="edit_brand_from_image_note">Wird verschlüsselt in diesem Eintrag gespeichert. Das Foto selbst wird nicht aufbewahrt.</string>
+    <string name="edit_brand_your_icons">Deine Symbole</string>
+    <string name="icon_opening">Bild wird geöffnet…</string>
+    <string name="icon_crop_title">Symbol zuschneiden</string>
+    <string name="icon_crop_hint">Zum Platzieren ziehen. Mit zwei Fingern oder den Tasten zoomen.</string>
+    <string name="icon_crop_zoom_in">Vergrößern</string>
+    <string name="icon_crop_zoom_out">Verkleinern</string>
+    <string name="icon_crop_use">Verwenden</string>
+    <string name="icon_error_open">Dieses Bild konnte nicht geöffnet werden. Versuche ein JPEG oder PNG.</string>
+    <string name="icon_error_too_big">Dieses Bild ist zu groß (über 40 MB).</string>
 </resources>

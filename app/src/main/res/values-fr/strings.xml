@@ -208,6 +208,7 @@
     <string name="home_import_text">Importer depuis du texte</string>
     <string name="home_add_cd">Ajouter</string>
     <string name="home_search_hint">Rechercher des entrées</string>
+    <string name="home_search_clear_cd">Effacer la recherche</string>
     <string name="home_manage_tags_cd">Gérer les étiquettes</string>
     <string name="home_empty_vault">Ton coffre est prêt — ajoute ta première entrée avec le + en bas à droite.</string>
     <string name="home_entry_unreadable">Entrée impossible à ouvrir</string>
@@ -700,4 +701,16 @@
     <string name="edit_brand_search">Rechercher</string>
     <string name="edit_brand_choose">Choisir un logo</string>
     <string name="edit_brand_note">Les logos sont des marques de leurs propriétaires et ne servent qu\'à reconnaître vos propres comptes.</string>
+    <string name="edit_brand_custom">Votre propre icône</string>
+    <string name="edit_brand_from_image">Ajouter depuis une image</string>
+    <string name="edit_brand_from_image_note">Conservée chiffrée dans cette entrée. La photo elle-même n\'est pas gardée.</string>
+    <string name="edit_brand_your_icons">Vos icônes</string>
+    <string name="icon_opening">Ouverture de l\'image…</string>
+    <string name="icon_crop_title">Recadrer l\'icône</string>
+    <string name="icon_crop_hint">Faites glisser pour placer. Pincez ou utilisez les boutons pour zoomer.</string>
+    <string name="icon_crop_zoom_in">Zoom avant</string>
+    <string name="icon_crop_zoom_out">Zoom arrière</string>
+    <string name="icon_crop_use">Utiliser</string>
+    <string name="icon_error_open">Impossible d\'ouvrir cette image. Essayez un JPEG ou un PNG.</string>
+    <string name="icon_error_too_big">Cette image est trop lourde (plus de 40 Mo).</string>
 </resources>

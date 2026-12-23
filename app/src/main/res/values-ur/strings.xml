@@ -208,6 +208,7 @@
     <string name="home_import_text">متن سے درآمد کریں</string>
     <string name="home_add_cd">شامل کریں</string>
     <string name="home_search_hint">اندراجات تلاش کریں</string>
+    <string name="home_search_clear_cd">تلاش صاف کریں</string>
     <string name="home_manage_tags_cd">ٹیگز کا انتظام</string>
     <string name="home_empty_vault">آپ کا والٹ تیار ہے — نیچے دائیں طرف + دبا کر پہلا اندراج شامل کریں۔</string>
     <string name="home_entry_unreadable">اندراج جو کھل نہیں سکتا</string>
@@ -700,4 +701,16 @@
     <string name="edit_brand_search">تلاش</string>
     <string name="edit_brand_choose">لوگو منتخب کریں</string>
     <string name="edit_brand_note">لوگو اپنے مالکان کے ٹریڈ مارک ہیں اور صرف آپ کے اپنے اکاؤنٹس پہچاننے کے لیے دکھائے جاتے ہیں۔</string>
+    <string name="edit_brand_custom">آپ کا اپنا آئیکن</string>
+    <string name="edit_brand_from_image">تصویر سے شامل کریں</string>
+    <string name="edit_brand_from_image_note">اس اندراج کے اندر خفیہ کر کے محفوظ ہوتا ہے۔ اصل تصویر محفوظ نہیں کی جاتی۔</string>
+    <string name="edit_brand_your_icons">آپ کے آئیکن</string>
+    <string name="icon_opening">تصویر کھل رہی ہے…</string>
+    <string name="icon_crop_title">آئیکن کاٹیں</string>
+    <string name="icon_crop_hint">جگہ دینے کے لیے گھسیٹیں۔ زوم کے لیے دو انگلیاں یا بٹن استعمال کریں۔</string>
+    <string name="icon_crop_zoom_in">زوم اِن</string>
+    <string name="icon_crop_zoom_out">زوم آؤٹ</string>
+    <string name="icon_crop_use">استعمال کریں</string>
+    <string name="icon_error_open">یہ تصویر نہیں کھل سکی۔ JPEG یا PNG آزمائیں۔</string>
+    <string name="icon_error_too_big">یہ تصویر بہت بڑی ہے (40 MB سے زیادہ)۔</string>
 </resources>

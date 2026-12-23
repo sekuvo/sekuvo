@@ -51,6 +51,7 @@ import com.afgover.vault.core.FieldFormats
 import com.afgover.vault.data.FieldKey
 import com.afgover.vault.R
 import com.afgover.vault.core.Brands
+import com.afgover.vault.ikon.ikonResmi
 import com.afgover.vault.core.Fingerprint
 import com.afgover.vault.data.DecryptedEntry
 import com.afgover.vault.data.EntryType
@@ -96,8 +97,12 @@ fun DetailScreen(
             TopAppBar(
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        val ozelIkon = remember(e?.data?.icon) { e?.data?.icon?.let { ikonResmi(it) } }
                         val marka = e?.let { Brands.match(it.title, it.data.url, it.data.brand, it.type == EntryType.CARD, it.data.cardNumber) }
-                        if (marka != null) {
+                        if (ozelIkon != null) {
+                            OzelIkonRozeti(ozelIkon, size = 30)
+                            Spacer(Modifier.width(10.dp))
+                        } else if (marka != null) {
                             BrandBadge(marka, size = 30)
                             Spacer(Modifier.width(10.dp))
                         }

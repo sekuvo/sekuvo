@@ -87,5 +87,16 @@
                 android:name="android.view.im"
                 android:resource="@xml/ime_method" />
         </service>
+
+        <!-- Kendi ikonu için seçilen resmi çözen yalıtılmış süreç
+             (ikon/ResimCozucuServisi): izinsiz ve rastgele kimlikli; uygulamanın
+             dosyalarına, veritabanına, Keystore'a ve ağa erişemez. Resim seçmek
+             için de izin gerekmez: sistemin fotoğraf seçicisi yalnız seçilen
+             resmi, bir kerelik okuma hakkıyla verir. -->
+        <service
+            android:name=".ikon.ResimCozucuServisi"
+            android:exported="false"
+            android:isolatedProcess="true"
+            android:process=":resim" />
     </application>
 </manifest>
