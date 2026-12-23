@@ -262,8 +262,27 @@ extension VaultStoreTests {
     @Test func listeVeLogolarTekGecisteAyniSonucuVerir() throws {
         let k = try kasa()
         try k.apply(try tamYedek(), replace: false)
-        let (liste, markalar) = try k.itemsAndBrands()
+        let (liste, markalar, _) = try k.itemsAndBrands()
         #expect(liste == (try k.items()))
         #expect(markalar == (try k.brandIds()))
+    }
+
+    @Test func kendiIkonlariListeyleGelirVeKorunur() throws {
+        let k = try kasa()
+        let metin = try #require(IkonBicimiTests.gecerliMetinler().first)
+        var a = kayit("Resimli"); a.data.icon = metin; a.data.brand = "github"
+        var b = kayit("Okunamayan"); b.data.icon = "@@@"
+        let c = kayit("Düz")
+        try k.apply(Backup.ImportResult(entries: [a, b, c], tagDefs: [:]), replace: false)
+        let (liste, _, ikonlar) = try k.itemsAndBrands()
+        let adla = Dictionary(uniqueKeysWithValues: liste.map { ($0.title, ikonlar[$0.id]) })
+        #expect(adla["Resimli"] == .some(metin))
+        // Okunamayan değer de listeyle gelir (gösterilmez ama silinmez).
+        #expect(adla["Okunamayan"] == .some("@@@"))
+        #expect(adla["Düz"] == .some(nil))
+        // Yedeğe ve geri yüklemeye olduğu gibi gider.
+        let yedek = try k.exportable().entries
+        #expect(yedek.first { $0.title == "Okunamayan" }?.data.icon == "@@@")
+        #expect(yedek.first { $0.title == "Resimli" }?.data.icon == metin)
     }
 }

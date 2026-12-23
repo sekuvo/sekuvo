@@ -65,6 +65,9 @@
     <string name="bt_err_unsupported">यह फ़ोन ब्लूटूथ कीबोर्ड (HID) प्रोफ़ाइल सपोर्ट नहीं करता।</string>
     <string name="bt_err_register">HID रजिस्ट्रेशन विफल — शायद फ़ोन इसे सपोर्ट नहीं करता।</string>
     <string name="bt_err_connect">कनेक्शन शुरू नहीं हो सका। क्या दूसरे डिवाइस का ब्लूटूथ चालू है?</string>
+    <string name="bt_err_bonding">%1$s के साथ पेयरिंग अधूरी रह गई। दोनों तरफ़ (यह फ़ोन और कंप्यूटर) से पेयरिंग हटाएँ, फिर सेटअप विज़ार्ड से दोबारा पेयर करें।</string>
+    <string name="bt_err_connect_refused">%1$s ने कनेक्शन स्वीकार नहीं किया। देखें कि उसका ब्लूटूथ चालू है और वह पास में है। फिर भी न हो तो दोनों तरफ़ से पेयरिंग हटाकर सेटअप विज़ार्ड से दोबारा पेयर करें।</string>
+    <string name="bt_err_register_stuck">फ़ोन का ब्लूटूथ कीबोर्ड की तैयारी पूरी नहीं कर पाया। “फिर से कोशिश करें” पर टैप करें। इससे न हो तो ब्लूटूथ बंद करके फिर से चालू करें; फिर भी न हो तो फ़ोन रीस्टार्ट करें।</string>
     <string name="bt_err_no_link">कोई कनेक्शन नहीं — डिवाइस फिर से चुनें।</string>
     <string name="bt_err_queue">ब्लूटूथ भेजने की क़तार जवाब देना बंद कर गई; टाइपिंग अक्षर %1$d पर रुकी। धीमी गति चुनें।</string>
 
@@ -93,6 +96,7 @@
     <string name="bt_title">कंप्यूटर पर टाइप करें: %1$s</string>
     <string name="bt_permission_required">ब्लूटूथ अनुमति ज़रूरी है। इसके बिना यह सुविधा काम नहीं कर सकती।</string>
     <string name="bt_preparing">ब्लूटूथ कीबोर्ड तैयार हो रहा है…</string>
+    <string name="bt_retry">फिर से कोशिश करें</string>
     <string name="bt_pick_computer">अपना कंप्यूटर चुनें (वह फ़ोन के साथ पहले से ब्लूटूथ पेयर होना चाहिए):</string>
     <string name="bt_no_bonded_devices">अभी तक कोई पेयर किया डिवाइस नहीं। सेटिंग्स → ब्लूटूथ सेटअप विज़ार्ड पेयरिंग में चरण-दर-चरण आपका मार्गदर्शन करता है।</string>
     <string name="bt_no_computers">पेयर किए डिवाइसों में कोई कंप्यूटर नहीं है। नीचे सभी डिवाइस दिखाएँ, या जिसे आप इस्तेमाल करते हैं उस पर स्टार लगाएँ।</string>
@@ -103,6 +107,10 @@
     <string name="bt_unstar">पसंदीदा से हटाएँ</string>
     <string name="bt_connecting">%1$s से जुड़ रहा है…</string>
     <string name="bt_connected">✓ %1$s जुड़ा</string>
+    <string name="bt_offer_title">%1$s से जोड़ें?</string>
+    <string name="bt_offer_body">%1$s इस फ़ोन से जुड़ना चाहता है, लेकिन आपने उसे नहीं चुना। तभी जोड़ें जब यही वह कंप्यूटर हो जिसमें आप टाइप करना चाहते हैं।</string>
+    <string name="bt_offer_connect">जोड़ें</string>
+    <string name="bt_offer_decline">यह नहीं</string>
     <string name="bt_layout_heading">आपके कंप्यूटर का कीबोर्ड लेआउट (फ़ोन का नहीं):</string>
     <string name="bt_layout_warning">की-कोड कंप्यूटर पढ़ता है — ग़लत लेआउट चुनने पर @ \" ? जैसे अक्षर चुपचाप दूसरे में बदल जाते हैं।</string>
     <string name="bt_selected_layout">चुना गया लेआउट: %1$s</string>
@@ -200,6 +208,7 @@
     <string name="home_import_text">पाठ से आयात</string>
     <string name="home_add_cd">जोड़ें</string>
     <string name="home_search_hint">एंट्री खोजें</string>
+    <string name="home_search_clear_cd">खोज साफ़ करें</string>
     <string name="home_manage_tags_cd">टैग प्रबंधित करें</string>
     <string name="home_empty_vault">आपकी तिजोरी तैयार है — नीचे दाईं ओर + से अपनी पहली एंट्री जोड़ें।</string>
     <string name="home_entry_unreadable">एंट्री जो खुल नहीं सकती</string>
@@ -621,7 +630,6 @@
     <string name="setup_prep_bt_on">ब्लूटूथ चालू है</string>
     <string name="setup_prep_bt_on_button">चालू करें</string>
     <string name="setup_prep_hid">फ़ोन कीबोर्ड के रूप में तैयार है</string>
-    <string name="setup_prep_hid_slow">ज़्यादा समय लग रहा है? ब्लूटूथ बंद करके फिर से चालू करें।</string>
     <string name="setup_pair_title">कंप्यूटर के साथ पेयर करें</string>
     <string name="setup_pair_choice_body">यह फ़ोन पहले से किसी कंप्यूटर के साथ पेयर है। आप क्या करना चाहेंगे?</string>
     <string name="setup_pair_existing">मेरा कंप्यूटर पहले से पेयर है</string>
@@ -640,6 +648,7 @@
     <string name="setup_pair_visible_warning">Sekuvo फ़ोन को अपने आप दिखने लायक नहीं बना सकता। नीचे दिए बटन से फ़ोन की ब्लूटूथ सेटिंग्स खोलें और अगर «नया डिवाइस जोड़ें» दिखे, तो उस पर टैप करें: फ़ोन केवल तभी दिखता है जब वह पेयरिंग स्क्रीन खुली हो। जैसे ही आपके फ़ोन का नाम कंप्यूटर की सूची में दिखे, तुरंत इस स्क्रीन पर लौट आएँ — जब तक Sekuvo बैकग्राउंड में है, कंप्यूटर फ़ोन को कीबोर्ड के रूप में नहीं देख सकता।</string>
     <string name="setup_pair_step3">Sekuvo पर लौट आए? अब पेयर करें</string>
     <string name="setup_pair_step3_body">यह स्क्रीन खुली रखते हुए कंप्यूटर पर अपने फ़ोन के नाम पर क्लिक करें। अगर दोनों स्क्रीन पर एक ही कोड दिखे, तो दोनों तरफ़ ज़रूर पुष्टि करें।</string>
+    <string name="setup_pair_unknown_device_hint">कंप्यूटर की सूची में आपके फ़ोन का नाम नहीं है? पहले चरण 2 पूरा करें। बिना नाम वाली या अज्ञात डिवाइस के रूप में दिखने वाली प्रविष्टि न चुनें।</string>
     <string name="setup_pair_returned">✓ आप Sekuvo पर लौट आए हैं — अब कंप्यूटर पर अपने फ़ोन के नाम पर क्लिक करें।</string>
     <string name="setup_pair_macos_assistant">अगर Mac पर कीबोर्ड सेटअप सहायक खुले, तो उसे बंद कर दें।</string>
     <string name="setup_pair_waiting">कंप्यूटर से पेयरिंग का इंतज़ार हो रहा है…</string>
@@ -692,4 +701,16 @@
     <string name="edit_brand_search">खोजें</string>
     <string name="edit_brand_choose">लोगो चुनें</string>
     <string name="edit_brand_note">लोगो अपने मालिकों के ट्रेडमार्क हैं और केवल आपके अपने खातों को पहचानने में मदद के लिए दिखाए जाते हैं।</string>
+    <string name="edit_brand_custom">आपका अपना आइकन</string>
+    <string name="edit_brand_from_image">तस्वीर से जोड़ें</string>
+    <string name="edit_brand_from_image_note">इस एंट्री के अंदर एन्क्रिप्ट होकर रहता है। मूल फ़ोटो नहीं रखी जाती।</string>
+    <string name="edit_brand_your_icons">आपके आइकन</string>
+    <string name="icon_opening">तस्वीर खुल रही है…</string>
+    <string name="icon_crop_title">आइकन काटें</string>
+    <string name="icon_crop_hint">जगह तय करने के लिए खींचें। ज़ूम के लिए दो उंगलियों या बटनों का इस्तेमाल करें।</string>
+    <string name="icon_crop_zoom_in">ज़ूम इन</string>
+    <string name="icon_crop_zoom_out">ज़ूम आउट</string>
+    <string name="icon_crop_use">इस्तेमाल करें</string>
+    <string name="icon_error_open">यह तस्वीर नहीं खुल सकी। JPEG या PNG आज़माएँ।</string>
+    <string name="icon_error_too_big">यह तस्वीर बहुत बड़ी है (40 MB से ज़्यादा)।</string>
 </resources>

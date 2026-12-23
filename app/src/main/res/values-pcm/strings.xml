@@ -65,6 +65,9 @@
     <string name="bt_err_unsupported">This phone no support Bluetooth keyboard feature (HID).</string>
     <string name="bt_err_register">HID no fit register — maybe this phone no support am.</string>
     <string name="bt_err_connect">Connection no fit start. Bluetooth for the other device dey on?</string>
+    <string name="bt_err_bonding">Pairing with %1$s no finish. Remove the pairing for both sides (dis phone and the computer), then pair again with the setup wizard.</string>
+    <string name="bt_err_connect_refused">%1$s no accept the connection. Check say im Bluetooth dey on and e dey near. If e still no work, remove the pairing for both sides and pair again with the setup wizard.</string>
+    <string name="bt_err_register_stuck">The phone Bluetooth no finish to set up the keyboard. Tap “Try again”. If e no work, turn Bluetooth off, then turn am on again; if e still no work, restart the phone.</string>
     <string name="bt_err_no_link">No connection dey — choose the device again.</string>
     <string name="bt_err_queue">Bluetooth sending queue don stop to respond; typing stop for character %1$d. Choose slower speed.</string>
 
@@ -93,6 +96,7 @@
     <string name="bt_title">Dey type for computer: %1$s</string>
     <string name="bt_permission_required">We need Bluetooth permission. Dis feature no go work without am.</string>
     <string name="bt_preparing">We dey prepare Bluetooth keyboard…</string>
+    <string name="bt_retry">Try again</string>
     <string name="bt_pick_computer">Choose your computer (e must already pair with the phone through Bluetooth):</string>
     <string name="bt_no_bonded_devices">No device wey pair dey yet. Settings → Bluetooth setup wizard go carry you through the pairing, step by step.</string>
     <string name="bt_no_computers">No computer dey among the device wey pair. Show all device for down, or star the one wey you dey use.</string>
@@ -103,6 +107,10 @@
     <string name="bt_unstar">Comot am from favourite</string>
     <string name="bt_connecting">E dey connect to %1$s…</string>
     <string name="bt_connected">✓ %1$s don connect</string>
+    <string name="bt_offer_title">Connect to %1$s?</string>
+    <string name="bt_offer_body">%1$s wan connect to dis phone, but no be you choose am. Connect only if na dis computer you wan type inside.</string>
+    <string name="bt_offer_connect">Connect</string>
+    <string name="bt_offer_decline">No be dis one</string>
     <string name="bt_layout_heading">The keyboard layout of YOUR COMPUTER (no be the phone own):</string>
     <string name="bt_layout_warning">Na the computer dey interpret the key codes — if you choose wrong layout, character like @ \" ? go quietly turn to something else.</string>
     <string name="bt_selected_layout">Layout wey you choose: %1$s</string>
@@ -200,6 +208,7 @@
     <string name="home_import_text">Import from text</string>
     <string name="home_add_cd">Add</string>
     <string name="home_search_hint">Search entries</string>
+    <string name="home_search_clear_cd">Clear di search</string>
     <string name="home_manage_tags_cd">Manage tags</string>
     <string name="home_empty_vault">Your vault don ready — add your first entry with the + wey dey bottom right.</string>
     <string name="home_entry_unreadable">Entry wey no fit open</string>
@@ -621,7 +630,6 @@
     <string name="setup_prep_bt_on">Bluetooth dey on</string>
     <string name="setup_prep_bt_on_button">Turn on</string>
     <string name="setup_prep_hid">The phone don ready as keyboard</string>
-    <string name="setup_prep_hid_slow">E dey take long? Turn Bluetooth off, then turn am on again.</string>
     <string name="setup_pair_title">Pair with the computer</string>
     <string name="setup_pair_choice_body">Dis phone don already pair with one computer. Wetin you wan do?</string>
     <string name="setup_pair_existing">My computer don already pair</string>
@@ -640,6 +648,7 @@
     <string name="setup_pair_visible_warning">Sekuvo no fit make the phone visible by itself. Use the button wey dey down to open the phone Bluetooth settings and, if you see am, tap “Pair new device”: the phone dey visible only while dat pairing screen dey open. Once your phone name show for the computer list, come back to dis screen sharp sharp — while Sekuvo dey for background, the computer no fit see the phone as keyboard.</string>
     <string name="setup_pair_step3">You don come back to Sekuvo? Now pair am</string>
     <string name="setup_pair_step3_body">With dis screen open, click your phone name for the computer. If the same code show for both screens, confirm am for BOTH sides.</string>
+    <string name="setup_pair_unknown_device_hint">Your phone name no dey the computer list? Do step 2 first. No pick any entry wey no get name or wey show as unknown device.</string>
     <string name="setup_pair_returned">✓ You don come back to Sekuvo — now click your phone name for the computer.</string>
     <string name="setup_pair_macos_assistant">If Keyboard Setup Assistant open for the Mac, close am.</string>
     <string name="setup_pair_waiting">We dey wait make the computer pair…</string>
@@ -692,4 +701,16 @@
     <string name="edit_brand_search">Search</string>
     <string name="edit_brand_choose">Choose logo</string>
     <string name="edit_brand_note">Di logos na trademark of dia owners; we dey show dem only make you fit sabi your own accounts.</string>
+    <string name="edit_brand_custom">Your own icon</string>
+    <string name="edit_brand_from_image">Add from picture</string>
+    <string name="edit_brand_from_image_note">E dey stay encrypted inside dis entry. We no dey keep di photo itself.</string>
+    <string name="edit_brand_your_icons">Your icons</string>
+    <string name="icon_opening">Picture dey open…</string>
+    <string name="icon_crop_title">Cut di icon</string>
+    <string name="icon_crop_hint">Drag am to put am for place. Pinch or use di buttons to zoom.</string>
+    <string name="icon_crop_zoom_in">Zoom in</string>
+    <string name="icon_crop_zoom_out">Zoom out</string>
+    <string name="icon_crop_use">Use am</string>
+    <string name="icon_error_open">We no fit open dis picture. Try JPEG or PNG.</string>
+    <string name="icon_error_too_big">Dis picture too big (pass 40 MB).</string>
 </resources>

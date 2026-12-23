@@ -65,6 +65,9 @@
     <string name="bt_err_unsupported">Điện thoại này không hỗ trợ hồ sơ bàn phím Bluetooth (HID).</string>
     <string name="bt_err_register">Đăng ký HID thất bại — có thể điện thoại không hỗ trợ.</string>
     <string name="bt_err_connect">Không thể bắt đầu kết nối. Bluetooth trên thiết bị kia có đang bật không?</string>
+    <string name="bt_err_bonding">Việc ghép nối với %1$s chưa hoàn tất. Hãy gỡ ghép nối ở cả hai phía (điện thoại này và máy tính), rồi ghép nối lại bằng trình hướng dẫn thiết lập.</string>
+    <string name="bt_err_connect_refused">%1$s không chấp nhận kết nối. Hãy kiểm tra Bluetooth của máy đó đang bật và máy ở gần. Nếu vẫn không được, hãy gỡ ghép nối ở cả hai phía rồi ghép nối lại bằng trình hướng dẫn thiết lập.</string>
+    <string name="bt_err_register_stuck">Bluetooth của điện thoại chưa chuẩn bị xong bàn phím. Hãy chạm “Thử lại”. Nếu không được, hãy tắt Bluetooth rồi bật lại; nếu vẫn không được, hãy khởi động lại điện thoại.</string>
     <string name="bt_err_no_link">Không có kết nối — hãy chọn lại thiết bị.</string>
     <string name="bt_err_queue">Hàng đợi gửi Bluetooth ngừng phản hồi; việc nhập liệu dừng lại ở ký tự %1$d. Hãy chọn tốc độ chậm hơn.</string>
 
@@ -93,6 +96,7 @@
     <string name="bt_title">Nhập trên máy tính: %1$s</string>
     <string name="bt_permission_required">Cần có quyền Bluetooth. Tính năng này không thể hoạt động nếu thiếu quyền đó.</string>
     <string name="bt_preparing">Đang chuẩn bị bàn phím Bluetooth…</string>
+    <string name="bt_retry">Thử lại</string>
     <string name="bt_pick_computer">Chọn máy tính của bạn (máy tính phải đã ghép nối với điện thoại qua Bluetooth):</string>
     <string name="bt_no_bonded_devices">Chưa có thiết bị nào được ghép nối. Cài đặt → Trình hướng dẫn thiết lập Bluetooth sẽ dẫn bạn qua từng bước ghép nối.</string>
     <string name="bt_no_computers">Không có máy tính nào trong số các thiết bị đã ghép nối. Hãy hiện tất cả thiết bị bên dưới, hoặc gắn sao cho thiết bị bạn dùng.</string>
@@ -103,6 +107,10 @@
     <string name="bt_unstar">Xóa khỏi mục yêu thích</string>
     <string name="bt_connecting">Đang kết nối đến %1$s…</string>
     <string name="bt_connected">✓ Đã kết nối với %1$s</string>
+    <string name="bt_offer_title">Kết nối với %1$s?</string>
+    <string name="bt_offer_body">%1$s muốn kết nối với điện thoại này, nhưng bạn không chọn nó. Chỉ kết nối nếu đây là máy tính bạn muốn gõ vào.</string>
+    <string name="bt_offer_connect">Kết nối</string>
+    <string name="bt_offer_decline">Không phải máy này</string>
     <string name="bt_layout_heading">Bố cục bàn phím MÁY TÍNH CỦA BẠN (không phải điện thoại):</string>
     <string name="bt_layout_warning">Máy tính là bên diễn giải mã phím — nếu bạn chọn sai bố cục, các ký tự như @ \" ? sẽ âm thầm biến thành ký tự khác.</string>
     <string name="bt_selected_layout">Bố cục đã chọn: %1$s</string>
@@ -200,6 +208,7 @@
     <string name="home_import_text">Nhập từ văn bản</string>
     <string name="home_add_cd">Thêm</string>
     <string name="home_search_hint">Tìm kiếm mục</string>
+    <string name="home_search_clear_cd">Xóa tìm kiếm</string>
     <string name="home_manage_tags_cd">Quản lý thẻ</string>
     <string name="home_empty_vault">Kho lưu trữ của bạn đã sẵn sàng — hãy thêm mục đầu tiên bằng nút + ở góc dưới bên phải.</string>
     <string name="home_entry_unreadable">Mục không mở được</string>
@@ -614,7 +623,6 @@
     <string name="setup_prep_bt_on">Bluetooth đang bật</string>
     <string name="setup_prep_bt_on_button">Bật</string>
     <string name="setup_prep_hid">Điện thoại đã sẵn sàng làm bàn phím</string>
-    <string name="setup_prep_hid_slow">Mất nhiều thời gian? Hãy tắt Bluetooth rồi bật lại.</string>
     <string name="setup_pair_title">Ghép nối với máy tính</string>
     <string name="setup_pair_choice_body">Điện thoại này đã được ghép nối với một máy tính. Bạn muốn làm gì?</string>
     <string name="setup_pair_existing">Máy tính của tôi đã được ghép nối</string>
@@ -633,6 +641,7 @@
     <string name="setup_pair_visible_warning">Sekuvo không thể tự làm cho điện thoại được tìm thấy. Hãy mở cài đặt Bluetooth của điện thoại bằng nút bên dưới, rồi chạm vào “Ghép nối thiết bị mới” nếu bạn thấy mục này: điện thoại chỉ có thể được tìm thấy khi màn hình ghép nối đó đang mở. Ngay khi tên điện thoại của bạn xuất hiện trong danh sách trên máy tính, hãy quay lại màn hình này ngay — khi Sekuvo đang chạy nền, máy tính không thể nhận ra điện thoại là bàn phím.</string>
     <string name="setup_pair_step3">Đã quay lại Sekuvo? Giờ hãy ghép nối</string>
     <string name="setup_pair_step3_body">Giữ màn hình này mở và nhấp vào tên điện thoại của bạn trên máy tính. Nếu cùng một mã hiện trên cả hai màn hình, hãy xác nhận ở CẢ HAI phía.</string>
+    <string name="setup_pair_unknown_device_hint">Không thấy tên điện thoại của bạn trong danh sách của máy tính? Hãy làm bước 2 trước. Đừng chọn mục không có tên hoặc hiện là thiết bị không xác định.</string>
     <string name="setup_pair_returned">✓ Bạn đã quay lại Sekuvo — giờ hãy nhấp vào tên điện thoại của bạn trên máy tính.</string>
     <string name="setup_pair_macos_assistant">Nếu Trợ lý thiết lập Bàn phím mở ra trên máy Mac, hãy đóng nó.</string>
     <string name="setup_pair_waiting">Đang chờ máy tính ghép nối…</string>
@@ -685,4 +694,16 @@
     <string name="edit_brand_search">Tìm kiếm</string>
     <string name="edit_brand_choose">Chọn logo</string>
     <string name="edit_brand_note">Logo là nhãn hiệu của chủ sở hữu, chỉ được hiển thị để bạn nhận ra tài khoản của mình.</string>
+    <string name="edit_brand_custom">Biểu tượng của riêng bạn</string>
+    <string name="edit_brand_from_image">Thêm từ ảnh</string>
+    <string name="edit_brand_from_image_note">Được lưu mã hóa bên trong mục này. Ảnh gốc không được giữ lại.</string>
+    <string name="edit_brand_your_icons">Biểu tượng của bạn</string>
+    <string name="icon_opening">Đang mở ảnh…</string>
+    <string name="icon_crop_title">Cắt biểu tượng</string>
+    <string name="icon_crop_hint">Kéo để đặt vị trí. Chụm hai ngón tay hoặc dùng các nút để thu phóng.</string>
+    <string name="icon_crop_zoom_in">Phóng to</string>
+    <string name="icon_crop_zoom_out">Thu nhỏ</string>
+    <string name="icon_crop_use">Dùng</string>
+    <string name="icon_error_open">Không mở được ảnh này. Hãy thử JPEG hoặc PNG.</string>
+    <string name="icon_error_too_big">Ảnh này quá lớn (trên 40 MB).</string>
 </resources>

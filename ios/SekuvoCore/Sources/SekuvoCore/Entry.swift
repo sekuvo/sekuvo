@@ -74,6 +74,10 @@ public struct EntryData: Equatable, Sendable {
     public var passwordHistory: [OldPassword] = []
     /// Kurum logosu seçimi: "" = otomatik, `none` = yok, ya da katalogdaki kimlik (`Brands`).
     public var brand = ""
+    /// Kullanıcının resimden yaptığı kendi ikonu: base64 PNG (`IkonBicimi`),
+    /// "" = yok. Doluysa logonun önüne geçer; logo seçmek onu bırakır.
+    /// Okunamayan bir değer gösterilmez ama olduğu gibi korunur.
+    public var icon = ""
 
     public init() {}
 
@@ -114,6 +118,7 @@ public struct EntryData: Equatable, Sendable {
         }
         passwordChangedAt = JSON.long(o, "passwordChangedAt")
         brand = JSON.string(o, "brand")
+        icon = JSON.string(o, "icon")
         passwordHistory = JSON.objects(o["passwordHistory"]).compactMap { p in
             let v = JSON.string(p, "value")
             return v.isEmpty ? nil : OldPassword(value: v, changedAt: JSON.long(p, "changedAt"))
@@ -132,6 +137,7 @@ public struct EntryData: Equatable, Sendable {
         }
         if passwordChangedAt > 0 { o["passwordChangedAt"] = passwordChangedAt }
         if !brand.isEmpty { o["brand"] = brand }
+        if !icon.isEmpty { o["icon"] = icon }
         if !passwordHistory.isEmpty {
             o["passwordHistory"] = passwordHistory.map { ["value": $0.value, "changedAt": $0.changedAt] as [String: Any] }
         }

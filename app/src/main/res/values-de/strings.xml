@@ -65,6 +65,9 @@
     <string name="bt_err_unsupported">Dieses Telefon unterstützt kein Bluetooth-Tastaturprofil (HID).</string>
     <string name="bt_err_register">HID-Registrierung fehlgeschlagen — das Telefon unterstützt es vielleicht nicht.</string>
     <string name="bt_err_connect">Verbindung konnte nicht gestartet werden. Ist Bluetooth am anderen Gerät aktiviert?</string>
+    <string name="bt_err_bonding">Die Kopplung mit %1$s ist nicht abgeschlossen. Entferne die Kopplung auf beiden Seiten (dieses Telefon und der Computer) und kopple dann mit dem Einrichtungsassistenten neu.</string>
+    <string name="bt_err_connect_refused">%1$s hat die Verbindung nicht angenommen. Prüfe, ob dort Bluetooth eingeschaltet ist und der Computer in der Nähe ist. Klappt es weiterhin nicht, entferne die Kopplung auf beiden Seiten und kopple mit dem Einrichtungsassistenten neu.</string>
+    <string name="bt_err_register_stuck">Das Bluetooth des Telefons hat die Tastatur nicht fertig eingerichtet. Tippe auf „Erneut versuchen“. Hilft das nicht, schalte Bluetooth aus und wieder ein; klappt es dann immer noch nicht, starte das Telefon neu.</string>
     <string name="bt_err_no_link">Keine Verbindung — wähle das Gerät erneut aus.</string>
     <string name="bt_err_queue">Die Bluetooth-Sendewarteschlange reagiert nicht mehr; die Eingabe stoppte bei Zeichen %1$d. Wähle eine niedrigere Geschwindigkeit.</string>
 
@@ -93,6 +96,7 @@
     <string name="bt_title">Am Computer eingeben: %1$s</string>
     <string name="bt_permission_required">Die Bluetooth-Berechtigung ist erforderlich. Diese Funktion kann ohne sie nicht arbeiten.</string>
     <string name="bt_preparing">Bluetooth-Tastatur wird vorbereitet…</string>
+    <string name="bt_retry">Erneut versuchen</string>
     <string name="bt_pick_computer">Wähle deinen Computer (er muss bereits per Bluetooth mit dem Telefon gekoppelt sein):</string>
     <string name="bt_no_bonded_devices">Noch keine gekoppelten Geräte. Einstellungen → Bluetooth-Einrichtungsassistent führt dich Schritt für Schritt durch die Kopplung.</string>
     <string name="bt_no_computers">Unter den gekoppelten Geräten ist kein Computer. Zeige unten alle Geräte an oder markiere das Gerät, das du nutzt, mit einem Stern.</string>
@@ -103,6 +107,10 @@
     <string name="bt_unstar">Aus Favoriten entfernen</string>
     <string name="bt_connecting">Verbindung zu %1$s wird hergestellt…</string>
     <string name="bt_connected">✓ %1$s verbunden</string>
+    <string name="bt_offer_title">Mit %1$s verbinden?</string>
+    <string name="bt_offer_body">%1$s möchte sich mit diesem Telefon verbinden, aber du hast es nicht ausgewählt. Verbinde nur, wenn das der Computer ist, auf dem du tippen willst.</string>
+    <string name="bt_offer_connect">Verbinden</string>
+    <string name="bt_offer_decline">Nicht dieser</string>
     <string name="bt_layout_heading">Tastaturlayout DEINES COMPUTERS (nicht des Telefons):</string>
     <string name="bt_layout_warning">Der Computer interpretiert die Tastencodes selbst — wählst du das falsche Layout, verwandeln sich Zeichen wie @ \" ? unbemerkt in andere.</string>
     <string name="bt_selected_layout">Ausgewähltes Layout: %1$s</string>
@@ -200,6 +208,7 @@
     <string name="home_import_text">Aus Text importieren</string>
     <string name="home_add_cd">Hinzufügen</string>
     <string name="home_search_hint">Einträge suchen</string>
+    <string name="home_search_clear_cd">Suche löschen</string>
     <string name="home_manage_tags_cd">Tags verwalten</string>
     <string name="home_empty_vault">Dein Tresor ist bereit — füge deinen ersten Eintrag mit + unten rechts hinzu.</string>
     <string name="home_entry_unreadable">Eintrag lässt sich nicht öffnen</string>
@@ -621,7 +630,6 @@
     <string name="setup_prep_bt_on">Bluetooth ist eingeschaltet</string>
     <string name="setup_prep_bt_on_button">Einschalten</string>
     <string name="setup_prep_hid">Das Telefon ist als Tastatur bereit</string>
-    <string name="setup_prep_hid_slow">Dauert es lange? Schalte Bluetooth aus und wieder ein.</string>
     <string name="setup_pair_title">Mit dem Computer koppeln</string>
     <string name="setup_pair_choice_body">Dieses Telefon ist bereits mit einem Computer gekoppelt. Was möchtest du tun?</string>
     <string name="setup_pair_existing">Mein Computer ist bereits gekoppelt</string>
@@ -640,6 +648,7 @@
     <string name="setup_pair_visible_warning">Sekuvo kann das Telefon nicht selbst sichtbar machen. Öffne mit der Schaltfläche unten die Bluetooth-Einstellungen des Telefons und tippe, falls vorhanden, auf „Neues Gerät koppeln“: Das Telefon ist nur sichtbar, solange der Kopplungsbildschirm geöffnet ist. Sobald der Name deines Telefons in der Liste des Computers erscheint, komm sofort zu diesem Bildschirm zurück — solange Sekuvo im Hintergrund ist, kann der Computer das Telefon nicht als Tastatur sehen.</string>
     <string name="setup_pair_step3">Zurück in Sekuvo? Jetzt koppeln</string>
     <string name="setup_pair_step3_body">Lass diesen Bildschirm geöffnet und klicke am Computer auf den Namen deines Telefons. Wenn auf beiden Bildschirmen derselbe Code erscheint, bestätige auf BEIDEN Seiten.</string>
+    <string name="setup_pair_unknown_device_hint">Der Name deines Telefons fehlt in der Liste des Computers? Mach zuerst Schritt 2. Wähle keinen Eintrag ohne Namen und keinen, der als unbekanntes Gerät angezeigt wird.</string>
     <string name="setup_pair_returned">✓ Du bist zurück in Sekuvo — klicke jetzt am Computer auf den Namen deines Telefons.</string>
     <string name="setup_pair_macos_assistant">Falls sich auf dem Mac der Tastatur-Einrichtungsassistent öffnet, schließe ihn.</string>
     <string name="setup_pair_waiting">Warten auf die Kopplung durch den Computer…</string>
@@ -692,4 +701,16 @@
     <string name="edit_brand_search">Suchen</string>
     <string name="edit_brand_choose">Logo wählen</string>
     <string name="edit_brand_note">Logos sind Marken ihrer Inhaber und werden nur angezeigt, damit du deine eigenen Konten erkennst.</string>
+    <string name="edit_brand_custom">Eigenes Symbol</string>
+    <string name="edit_brand_from_image">Aus Bild hinzufügen</string>
+    <string name="edit_brand_from_image_note">Wird verschlüsselt in diesem Eintrag gespeichert. Das Foto selbst wird nicht aufbewahrt.</string>
+    <string name="edit_brand_your_icons">Deine Symbole</string>
+    <string name="icon_opening">Bild wird geöffnet…</string>
+    <string name="icon_crop_title">Symbol zuschneiden</string>
+    <string name="icon_crop_hint">Zum Platzieren ziehen. Mit zwei Fingern oder den Tasten zoomen.</string>
+    <string name="icon_crop_zoom_in">Vergrößern</string>
+    <string name="icon_crop_zoom_out">Verkleinern</string>
+    <string name="icon_crop_use">Verwenden</string>
+    <string name="icon_error_open">Dieses Bild konnte nicht geöffnet werden. Versuche ein JPEG oder PNG.</string>
+    <string name="icon_error_too_big">Dieses Bild ist zu groß (über 40 MB).</string>
 </resources>

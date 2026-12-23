@@ -85,9 +85,11 @@ import com.afgover.vault.bt.BtCihazListesi
 import com.afgover.vault.bt.BtHidManager
 import com.afgover.vault.bt.BtKurulumAdimi
 import com.afgover.vault.bt.BtKurulumDurumu
+import com.afgover.vault.bt.EslesmeKaydi
 import com.afgover.vault.bt.HidLayouts
 import com.afgover.vault.bt.PcSistemi
 import com.afgover.vault.bt.duzenOnerisi
+import com.afgover.vault.bt.yeniEslesen
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.Dispatchers
@@ -189,7 +191,13 @@ fun BtKurulumEkrani(onBack: () -> Unit) {
             addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
             addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED)
         }
-        ContextCompat.registerReceiver(context, alici, filtre, ContextCompat.RECEIVER_NOT_EXPORTED)
+        // Dışa açık olmalı: 23 Ara 2026'da dışa kapalı kayıtlı bu alıcıya
+        // eşleşme yayını hiç ulaşmadı (yayını alanlar arasında yoktu) ve
+        // sihirbaz Windows eşleştiği hâlde 3. adımda kaldı (B-183). Yayınlar
+        // ayrı bir uid'deki Bluetooth uygulamasından geliyor. İki eylem de
+        // korumalı sistem yayını: başka bir uygulama gönderemez. Yayın yine
+        // gelmezse aşağıdaki yoklama eşleşmeyi bulur.
+        ContextCompat.registerReceiver(context, alici, filtre, ContextCompat.RECEIVER_EXPORTED)
         onDispose { runCatching { context.unregisterReceiver(alici) } }
     }
 
@@ -200,6 +208,9 @@ fun BtKurulumEkrani(onBack: () -> Unit) {
     HidKaydiniCanliTut(izin && btAcik)
     val iptal = remember { AtomicBoolean(false) }
     DisposableEffect(Unit) {
+        // Sihirbazda seçim yokken bağlanan bilgisayar kabul edilir (yeni
+        // eşleşen bilgisayar bağlantıyı kendisi başlatır); stop() kapatır.
+        BtHidManager.sihirbazAcik = true
         onDispose {
             iptal.set(true)
             BtHidManager.stop()
@@ -238,6 +249,42 @@ fun BtKurulumEkrani(onBack: () -> Unit) {
     )
     val adim = durum.adim
     val bilgisayarAdi = (hid as? BtHidManager.State.Connected)?.name
+
+    // Eşleşme yayını gelmeyebiliyor (B-183): eşleştirme adımındayken
+    // eşleşmiş cihaz listesini de iki saniyede bir yokla. Ölçü bir önceki
+    // yoklama: eşleşmeyi iki tarafta silip yeniden yapan kullanıcının
+    // bilgisayarı da (adresi aynı kalsa da) yeni eşleşen sayılır. Adıma her
+    // girişte ölçü yeniden alınır; Bluetooth kapalıyken ya da kapanırken
+    // (liste bir anda boşalır) ölçü değiştirilmez, yoksa dönüşte bütün
+    // eşleşmiş cihazlar yeni sanılırdı.
+    LaunchedEffect(adim == BtKurulumAdimi.ESLESTIRME, eslesen == null) {
+        if (adim != BtKurulumAdimi.ESLESTIRME || eslesen != null) return@LaunchedEffect
+        var onceki: Map<String, Boolean>? = null
+        while (true) {
+            val simdi = if (BtHidManager.isBluetoothOn(context)) {
+                BtHidManager.bondedDevices().map { (_, d) ->
+                    d to EslesmeKaydi(BtHidManager.deviceAddress(d), BtHidManager.deviceType(d), BtHidManager.eslesmeTamam(d))
+                }
+            } else {
+                null
+            }
+            val olcu = onceki
+            val guvenilir = simdi != null && (simdi.isNotEmpty() || olcu.isNullOrEmpty())
+            if (simdi != null && guvenilir) {
+                val yeni = olcu?.let { yeniEslesen(it, simdi.map { (_, k) -> k }) }
+                if (olcu != null && simdi.size != olcu.size) eslesmeSurumu++
+                onceki = simdi.associate { (_, k) -> k.adres to k.tamam }
+                if (yeni != null) {
+                    simdi.firstOrNull { (_, k) -> k.adres == yeni }?.first?.let { cihaz ->
+                        eslesmeSurumu++
+                        BtHidManager.expect(cihaz)
+                        eslesen = cihaz
+                    }
+                }
+            }
+            delay(2_000)
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -288,6 +335,8 @@ fun BtKurulumEkrani(onBack: () -> Unit) {
                     izinReddedildi = izinReddedildi,
                     btAcik = btAcik,
                     hidHazir = durum.hidHazir,
+                    takildi = hid is BtHidManager.State.Stuck,
+                    onTekrar = { BtHidManager.tekrarDene(context) },
                     onIzinIste = { izinIste.launch(Manifest.permission.BLUETOOTH_CONNECT) },
                     onUygulamaAyarlari = {
                         context.startActivity(
@@ -301,12 +350,18 @@ fun BtKurulumEkrani(onBack: () -> Unit) {
                 BtKurulumAdimi.ESLESTIRME -> EslestirmeAdimi(
                     sistem = sistem!!,
                     hid = hid,
-                    hataVar = hata?.res == R.string.bt_err_connect,
+                    hataVar = hata?.res in BAGLANMA_HATALARI,
                     eslesen = eslesen,
                     eslesmeSurumu = eslesmeSurumu,
                     prefs = prefs,
                     yol = eslestirmeYolu,
-                    onYol = { eslestirmeYolu = it },
+                    onYol = {
+                        eslestirmeYolu = it
+                        // Yeni eşleştirmede beklenen cihazı eşleşme belirler;
+                        // listeden seçilen eski bilgisayar yeni gelenin
+                        // bağlantısını kestirmesin.
+                        if (it == EslestirmeYolu.YENI) BtHidManager.expect(null)
+                    },
                     dondu = ayardanDondu,
                     onAyaraGit = {
                         ayaraGitti = true
@@ -419,6 +474,8 @@ private fun HazirlikAdimi(
     izinReddedildi: Boolean,
     btAcik: Boolean,
     hidHazir: Boolean,
+    takildi: Boolean,
+    onTekrar: () -> Unit,
     onIzinIste: () -> Unit,
     onUygulamaAyarlari: () -> Unit,
     onBtAc: () -> Unit
@@ -441,28 +498,27 @@ private fun HazirlikAdimi(
     KontrolSatiri(
         stringResource(R.string.setup_prep_hid),
         tamam = hidHazir,
-        suruyor = izin && btAcik && !hidHazir
+        suruyor = izin && btAcik && !hidHazir && !takildi
     )
-    // Kayıt birkaç saniyeden uzun sürüyorsa çoğunlukla Bluetooth yığını
-    // takılmıştır; kapatıp açmak çözer.
-    var uzunSurdu by remember { mutableStateOf(false) }
-    LaunchedEffect(izin, btAcik) {
-        uzunSurdu = false
-        if (izin && btAcik) {
-            delay(8_000)
-            uzunSurdu = true
-        }
-    }
-    if (uzunSurdu && !hidHazir) {
+    // Kayıt süresinde tamamlanmadı: telefonun Bluetooth'u klavye rolünü
+    // açamıyor (23 Ara 2026'da telefonu yeniden başlatmak düzeltti).
+    if (takildi) {
         Text(
-            stringResource(R.string.setup_prep_hid_slow),
+            stringResource(R.string.bt_err_register_stuck),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.error
         )
+        Spacer(Modifier.height(4.dp))
+        Button(onClick = onTekrar) { Text(stringResource(R.string.bt_retry)) }
     }
 }
 
 private enum class EslestirmeYolu { MEVCUT, YENI }
+
+/** Eşleştirme adımında sorun giderme kartını açan bağlantı hataları. */
+private val BAGLANMA_HATALARI = setOf(
+    R.string.bt_err_connect, R.string.bt_err_connect_refused, R.string.bt_err_bonding
+)
 
 @Composable
 private fun EslestirmeAdimi(
@@ -585,6 +641,13 @@ private fun EslestirmeAdimi(
                     Spacer(Modifier.height(4.dp))
                 }
                 Text(stringResource(R.string.setup_pair_step3_body), style = MaterialTheme.typography.bodyMedium)
+                // Telefon görünür değilken Windows onu adsız Bluetooth LE
+                // yayınından bulabiliyor ve listede adsız ya da "bilinmeyen
+                // cihaz" olarak gösteriyor (23 Ara 2026, B-183).
+                if (sistem == PcSistemi.WINDOWS) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(stringResource(R.string.setup_pair_unknown_device_hint), style = MaterialTheme.typography.bodySmall)
+                }
                 if (sistem == PcSistemi.MACOS) {
                     Spacer(Modifier.height(4.dp))
                     Text(stringResource(R.string.setup_pair_macos_assistant), style = MaterialTheme.typography.bodySmall)

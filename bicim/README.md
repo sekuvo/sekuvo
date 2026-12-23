@@ -15,10 +15,11 @@ values from `vektorler/`, and a third implementation (Python's
 | `vektorler/aesgcm.json` | sealing, including a tampered blob that must fail |
 | `vektorler/zarf.json` | envelopes, their decrypted entries, wrong-password and invalid cases |
 | `vektorler/qr.json` | QR frames: multi-frame, single-frame, plain, unparsable and inconsistent sets |
+| `vektorler/ikon.json` | the entry `icon`: PNGs a reader must decode, with the hash of their pixels, and malformed ones it must refuse |
 
-Tests: Android `app/src/test/.../backup/OrtakBicimTest.kt`
-(`./gradlew testDebugUnitTest`), iOS `ios/SekuvoCore`
-(`swift test`). Regenerate with `python3 bicim/uret.py`; salts and IVs are
+Tests: Android `app/src/test/.../backup/OrtakBicimTest.kt` and
+`.../ikon/IkonBicimiTest.kt` (`./gradlew testDebugUnitTest`), iOS
+`ios/SekuvoCore` (`swift test`). Regenerate with `python3 bicim/uret.py`; salts and IVs are
 fixed, so the output is identical on every run and any diff in git means the
 format changed.
 
@@ -139,6 +140,7 @@ missing: `username`, `password`, `url`, `cardholder`, `cardNumber`,
 | `custom` | `[{"label", "value", "type"?}]`; entries with an empty label are dropped; `type` is one of `text` · `password` · `email` · `phone` · `url` · `number` · `multiline`, omitted for `text`, unknown reads as `text` |
 | `passwordChangedAt` | epoch ms, written only when > 0 |
 | `brand` | institution logo chosen by the user: a catalog id from `markalar/katalog.json`, or `none` for no logo; omitted = automatic (matched from `url`, then `title`; rule in `markalar/README.md`). An id the reader does not know falls back to automatic. Written only when non-empty |
+| `icon` | the user's own picture for the entry, drawn instead of the logo: standard base64 (with padding) of a PNG. Writers write a 128×128 square re-encoded from the cropped picture, so no metadata of the photo survives. Readers decode it with their own code, never with a system image decoder, and accept only this subset: square, side 16–256; bit depth 8, colour type 2 (RGB) or 6 (RGBA), no interlace; chunks exactly `IHDR`, then one or more consecutive `IDAT`, then `IEND`, every CRC checked and nothing after `IEND`; the zlib stream inflates to exactly side × (1 + side × channels) bytes; filter types 0–4; at most 300,000 bytes of PNG. A value the reader cannot read is not drawn (the `brand` rule applies) and is kept unchanged when the entry is saved. Choosing a logo clears it. Written only when non-empty |
 | `passwordHistory` | `[{"value", "changedAt"}]`, newest first; entries with an empty value are dropped. `changedAt` is when that password was set, its `passwordChangedAt` at the time; if that was unknown (0), the moment it was replaced. 0 means unknown |
 
 ### Tag definition

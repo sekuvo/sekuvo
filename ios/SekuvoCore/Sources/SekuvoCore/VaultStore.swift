@@ -63,13 +63,16 @@ public final class VaultStore {
         try store.all().filter { !$0.anchor }.map { item($0, KayitBicimi.govdeyiAc($0, key: key)) }
     }
 
-    /// Liste ve logo eşleşmesi tek geçişte: her satır bir kez çözülür. Kasa
-    /// açıkken her değişiklikte ana iş parçacığında çağrılıyor; `items()` ve
-    /// `brandIds()` ayrı ayrı bütün kasayı iki kez çözüyordu (ikinci tur
-    /// denetim; Android `VaultViewModel.cozulmus` tek geçişte yapıyor).
-    public func itemsAndBrands() throws -> (items: [Item], brands: [Int64: String]) {
+    /// Liste, logo eşleşmesi ve kendi ikonları tek geçişte: her satır bir kez
+    /// çözülür. Kasa açıkken her değişiklikte ana iş parçacığında çağrılıyor;
+    /// `items()` ve `brandIds()` ayrı ayrı bütün kasayı iki kez çözüyordu
+    /// (ikinci tur denetim; Android `VaultViewModel.cozulmus` tek geçişte
+    /// yapıyor). `icons`: kayıt kimliği → `data.icon` metni (yalnız dolular);
+    /// metnin resme çevrilmesi arayüzde, önbellekle.
+    public func itemsAndBrands() throws -> (items: [Item], brands: [Int64: String], icons: [Int64: String]) {
         var liste: [Item] = []
         var markalar: [Int64: String] = [:]
+        var ikonlar: [Int64: String] = [:]
         for r in try store.all() where !r.anchor {
             let c = KayitBicimi.govdeyiAc(r, key: key)
             liste.append(item(r, c))
@@ -77,8 +80,9 @@ public final class VaultStore {
                                            isCard: EntryType.of(r.type) == .card, cardNumber: c.data.cardNumber) {
                 markalar[r.id] = b.id
             }
+            if let c, !c.data.icon.isEmpty { ikonlar[r.id] = c.data.icon }
         }
-        return (liste, markalar)
+        return (liste, markalar, ikonlar)
     }
 
     private func item(_ r: EntryStore.Row, _ c: (title: String, data: EntryData)?) -> Item {

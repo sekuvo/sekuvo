@@ -44,6 +44,11 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import com.afgover.vault.core.Brands
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.flowOn
+import androidx.compose.ui.graphics.ImageBitmap
+import com.afgover.vault.ikon.IkonTablosu
+import com.afgover.vault.ikon.KendiIkon
+import com.afgover.vault.ikon.ikonResmi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.afgover.vault.core.AppLocale
@@ -75,6 +80,9 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
      * Tipi arayüz katmanında tanımlı olduğundan Any? tutulur.
      */
     var acilacakEkran: Any? = null
+
+    /** Ana listenin arama ve süzgeçleri; kayda gidip dönünce korunur, kilitte silinir. */
+    val liste = ListeDurumu()
 
     var lockState by mutableStateOf(
         when {
@@ -223,6 +231,46 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
+    /**
+     * Kayıtların kendi ikonları ve seçicideki "Kendi ikonların". İkon şifreli
+     * veride durur; burada yalnız kilit açıkken, bellekte çözülür (saf Kotlin,
+     * sistemin resim çözücüsüne gitmez: [com.afgover.vault.ikon.IkonBicimi]).
+     * Kilitliyken boş. Aynı ikon her değişiklikte yeniden çözülmesin diye
+     * önbellek tutulur; o da kilitte boşalır.
+     */
+    val ikonTablosu: StateFlow<IkonTablosu> = cozulmus
+        .map { satirlar -> ikonTablosuKur(satirlar) }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), IkonTablosu.BOS)
+
+    private var ikonOnbellegi: Map<String, ImageBitmap?> = emptyMap()
+
+    private fun ikonTablosuKur(satirlar: List<Pair<EntryEntity, DecryptedEntry?>>?): IkonTablosu {
+        if (satirlar == null) {
+            ikonOnbellegi = emptyMap()
+            return IkonTablosu.BOS
+        }
+        val eski = ikonOnbellegi
+        val yeni = HashMap<String, ImageBitmap?>()
+        val kayitlar = HashMap<Long, ImageBitmap>()
+        val farkli = ArrayList<KendiIkon>()
+        for ((_, e) in satirlar) {
+            if (e == null || e.anchor || e.data.icon.isEmpty()) continue
+            val metin = e.data.icon
+            val resim = if (yeni.containsKey(metin)) {
+                yeni[metin]
+            } else {
+                val r = if (eski.containsKey(metin)) eski[metin] else ikonResmi(metin)
+                yeni[metin] = r
+                if (r != null) farkli += KendiIkon(metin, r)
+                r
+            }
+            if (resim != null) kayitlar[e.id] = resim
+        }
+        ikonOnbellegi = yeni
+        return IkonTablosu(kayitlar, farkli)
+    }
+
     val tags: StateFlow<List<TagEntity>> = repo.observeTags()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
@@ -260,6 +308,8 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Oturum kapandıysa arayüzü de kilitle; kurulum/PIN durumları korunur. */
     private fun kilitliyeDus() {
+        // Arama metni kaydın adını ele verebilir: kilitte bellekte kalmasın.
+        liste.temizle()
         if (lockState == LockState.UNLOCKED) lockState = LockState.LOCKED
         if (lockState == LockState.NEEDS_PIN && pendingInner != null) {
             pendingInner = null

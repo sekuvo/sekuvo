@@ -113,7 +113,10 @@ struct HomeScreen: View {
                     .listRowBackground(Color.clear)
                 }
                 ForEach(gorunen) { item in
-                    NavigationLink(value: item.id) { EntryRow(item: item, tags: etiketler, brand: kasa.brandIds[item.id].flatMap(Brands.byId)) }
+                    NavigationLink(value: item.id) {
+                        EntryRow(item: item, tags: etiketler, brand: kasa.brandIds[item.id].flatMap(Brands.byId),
+                                 icon: kasa.iconImages[item.id])
+                    }
                         .listRowBackground(Theme.surfaceContainer)
                         .listRowSeparator(.hidden)
                 }
@@ -254,16 +257,18 @@ extension HomeScreen {
     }
 }
 
-/// Liste satırı (Android: kart satırı): tür rozeti, başlık; alt satırda tür
-/// adı ve etiket işaretleri; sağ uçta ⚡ ve öncelik.
+/// Liste satırı (Android: kart satırı): kendi ikonu, kurum logosu ya da tür
+/// rozeti, başlık; alt satırda tür adı ve etiket işaretleri; sağ uçta ⚡ ve öncelik.
 struct EntryRow: View {
     let item: VaultStore.Item
     var tags: [Int64: VaultStore.Tag] = [:]
     var brand: Brand? = nil
+    var icon: CGImage? = nil
 
     var body: some View {
         HStack(spacing: 14) {
-            if let brand { BrandBadge(brand: brand) } else { TypeBadge(type: item.type, kind: item.noteKind) }
+            if let icon { OzelIkonRozeti(resim: icon) }
+            else if let brand { BrandBadge(brand: brand) } else { TypeBadge(type: item.type, kind: item.noteKind) }
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title).font(.body.weight(.semibold)).foregroundStyle(Theme.onSurface).lineLimit(1)
                 HStack(spacing: 6) {

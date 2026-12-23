@@ -65,6 +65,9 @@
     <string name="bt_err_unsupported">Este teléfono no admite el perfil de teclado Bluetooth (HID).</string>
     <string name="bt_err_register">Fallo al registrar el HID — puede que el teléfono no lo admita.</string>
     <string name="bt_err_connect">No se pudo iniciar la conexión. ¿Tiene el otro dispositivo el Bluetooth activado?</string>
+    <string name="bt_err_bonding">El emparejamiento con %1$s quedó a medias. Quita el emparejamiento en ambos lados (este teléfono y el ordenador) y vuelve a emparejar con el asistente de configuración.</string>
+    <string name="bt_err_connect_refused">%1$s no aceptó la conexión. Comprueba que tenga el Bluetooth activado y que esté cerca. Si sigue fallando, quita el emparejamiento en ambos lados y vuelve a emparejar con el asistente de configuración.</string>
+    <string name="bt_err_register_stuck">El Bluetooth del teléfono no terminó de preparar el teclado. Toca «Reintentar». Si no se arregla, apaga el Bluetooth y vuelve a encenderlo; si sigue sin funcionar, reinicia el teléfono.</string>
     <string name="bt_err_no_link">Sin conexión — elige el dispositivo de nuevo.</string>
     <string name="bt_err_queue">La cola de envío Bluetooth dejó de responder; la escritura se detuvo en el carácter %1$d. Elige una velocidad más lenta.</string>
 
@@ -93,6 +96,7 @@
     <string name="bt_title">Escribir en el ordenador: %1$s</string>
     <string name="bt_permission_required">Se requiere el permiso de Bluetooth. Esta función no puede funcionar sin él.</string>
     <string name="bt_preparing">Preparando el teclado Bluetooth…</string>
+    <string name="bt_retry">Reintentar</string>
     <string name="bt_pick_computer">Elige tu ordenador (debe estar ya emparejado con el teléfono por Bluetooth):</string>
     <string name="bt_no_bonded_devices">Aún no hay dispositivos emparejados. Ajustes → Asistente de configuración de Bluetooth te guía paso a paso por el emparejamiento.</string>
     <string name="bt_no_computers">No hay ningún ordenador entre los dispositivos emparejados. Muestra todos los dispositivos abajo o marca con una estrella el que usas.</string>
@@ -103,6 +107,10 @@
     <string name="bt_unstar">Quitar de favoritos</string>
     <string name="bt_connecting">Conectando con %1$s…</string>
     <string name="bt_connected">✓ %1$s conectado</string>
+    <string name="bt_offer_title">¿Conectar con %1$s?</string>
+    <string name="bt_offer_body">%1$s quiere conectarse a este teléfono, pero no lo elegiste tú. Conecta solo si es el ordenador en el que quieres escribir.</string>
+    <string name="bt_offer_connect">Conectar</string>
+    <string name="bt_offer_decline">Este no</string>
     <string name="bt_layout_heading">Distribución de teclado de TU ORDENADOR (no la del teléfono):</string>
     <string name="bt_layout_warning">El ordenador interpreta los códigos de tecla — si eliges la distribución equivocada, caracteres como @ \" ? se convierten en silencio en otros.</string>
     <string name="bt_selected_layout">Distribución elegida: %1$s</string>
@@ -200,6 +208,7 @@
     <string name="home_import_text">Importar desde texto</string>
     <string name="home_add_cd">Añadir</string>
     <string name="home_search_hint">Buscar entradas</string>
+    <string name="home_search_clear_cd">Borrar búsqueda</string>
     <string name="home_manage_tags_cd">Gestionar etiquetas</string>
     <string name="home_empty_vault">Tu bóveda está lista — añade tu primera entrada con el + de abajo a la derecha.</string>
     <string name="home_entry_unreadable">Entrada que no se puede abrir</string>
@@ -621,7 +630,6 @@
     <string name="setup_prep_bt_on">El Bluetooth está activado</string>
     <string name="setup_prep_bt_on_button">Activar</string>
     <string name="setup_prep_hid">El teléfono está listo como teclado</string>
-    <string name="setup_prep_hid_slow">¿Tarda mucho? Apaga el Bluetooth y vuelve a encenderlo.</string>
     <string name="setup_pair_title">Emparejar con el ordenador</string>
     <string name="setup_pair_choice_body">Este teléfono ya está emparejado con un ordenador. ¿Qué quieres hacer?</string>
     <string name="setup_pair_existing">Mi ordenador ya está emparejado</string>
@@ -640,6 +648,7 @@
     <string name="setup_pair_visible_warning">Sekuvo no puede hacer visible el teléfono por sí solo. Abre los ajustes de Bluetooth del teléfono con el botón de abajo y, si lo ves, toca «Vincular nuevo dispositivo»: el teléfono solo es visible mientras esa pantalla de emparejamiento está abierta. En cuanto el nombre de tu teléfono aparezca en la lista del ordenador, vuelve enseguida a esta pantalla — mientras Sekuvo esté en segundo plano, el ordenador no puede ver el teléfono como teclado.</string>
     <string name="setup_pair_step3">¿De vuelta en Sekuvo? Ahora empareja</string>
     <string name="setup_pair_step3_body">Con esta pantalla abierta, haz clic en el nombre de tu teléfono en el ordenador. Si aparece el mismo código en las dos pantallas, confirma en AMBOS lados.</string>
+    <string name="setup_pair_unknown_device_hint">¿El nombre de tu teléfono no aparece en la lista del ordenador? Haz primero el paso 2. No elijas una entrada sin nombre ni una que aparezca como dispositivo desconocido.</string>
     <string name="setup_pair_returned">✓ Ya estás de vuelta en Sekuvo — ahora haz clic en el nombre de tu teléfono en el ordenador.</string>
     <string name="setup_pair_macos_assistant">Si se abre el Asistente de Configuración del Teclado en el Mac, ciérralo.</string>
     <string name="setup_pair_waiting">Esperando a que el ordenador se empareje…</string>
@@ -692,4 +701,16 @@
     <string name="edit_brand_search">Buscar</string>
     <string name="edit_brand_choose">Elegir un logo</string>
     <string name="edit_brand_note">Los logotipos son marcas de sus propietarios y solo se muestran para que reconozcas tus propias cuentas.</string>
+    <string name="edit_brand_custom">Tu propio icono</string>
+    <string name="edit_brand_from_image">Añadir desde imagen</string>
+    <string name="edit_brand_from_image_note">Se guarda cifrado dentro de esta entrada. La foto en sí no se conserva.</string>
+    <string name="edit_brand_your_icons">Tus iconos</string>
+    <string name="icon_opening">Abriendo la imagen…</string>
+    <string name="icon_crop_title">Recortar icono</string>
+    <string name="icon_crop_hint">Arrastra para colocarla. Pellizca o usa los botones para hacer zoom.</string>
+    <string name="icon_crop_zoom_in">Acercar</string>
+    <string name="icon_crop_zoom_out">Alejar</string>
+    <string name="icon_crop_use">Usar</string>
+    <string name="icon_error_open">No se pudo abrir esta imagen. Prueba con un JPEG o PNG.</string>
+    <string name="icon_error_too_big">Esta imagen es demasiado grande (más de 40 MB).</string>
 </resources>

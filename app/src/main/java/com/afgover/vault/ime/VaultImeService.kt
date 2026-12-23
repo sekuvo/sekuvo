@@ -14,6 +14,10 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnAttach
 import com.afgover.vault.R
 import com.afgover.vault.VaultApp
 import com.afgover.vault.core.VaultSession
@@ -77,6 +81,7 @@ class VaultImeService : InputMethodService() {
                     selected = null
                     entries = emptyList()
                     locked = true
+                    kilittenKalanAramayiSil()
                     if (isInputViewShown) {
                         render()
                         refresh()
@@ -113,8 +118,26 @@ class VaultImeService : InputMethodService() {
     private lateinit var searchRow: LinearLayout
     private lateinit var searchLabel: TextView
     private lateinit var keyGrid: LinearLayout
+    /** Arama tuş ızgarası açık mı (aramanın kendisi [query]'de). */
     private var searching: Boolean = false
+
+    /**
+     * Arama metni bir alan bitip yenisi başlayınca ve klavye kapanıp açılınca
+     * KORUNUR (kullanıcı isteği): formda kullanıcı adını yazıp parola alanına
+     * geçen kullanıcı aynı kaydı yeniden aramak zorunda kalıyordu. Yalnız ✕
+     * ya da silerek temizlenir; bir de kasa kilitlenince ([aramaNesli]).
+     * Bellekte durur, hiçbir yere yazılmaz.
+     */
     private var query: String = ""
+
+    /**
+     * [query] son yazıldığında geçerli olan kilit nesli
+     * ([VaultSession.generation]). Ekran her kapandığında kilit çağrılır ve
+     * nesil artar, kasa zaten kilitliyken bile: arada ekran kapandıysa arama
+     * silinir ([kilittenKalanAramayiSil]). Aranan metin bir kaydın adını ele
+     * verebilir; telefonu sonra eline alan onu klavyede görmemeli.
+     */
+    private var aramaNesli: Int = 0
     private lateinit var scroll: ScrollView
 
 
@@ -142,6 +165,81 @@ class VaultImeService : InputMethodService() {
 
     private fun color(res: Int): Int = ContextCompat.getColor(this, res)
 
+    /**
+     * Klavye, sistemin alttaki çubuğunun (3 tuşlu gezinme, jest çizgisi ya
+     * da klavye açıkken çıkan geri/klavye değiştir çubuğu) ÜSTÜNDE durur.
+     *
+     * Android 15'ten beri targetSdk 35+ uygulamaların klavye penceresi de
+     * kenardan kenara çiziliyor: sistem alttaki çubuk kadar boşluğu artık
+     * kendisi bırakmıyor ve arama açıkken son tuş sırası çubuğun altında
+     * kalıyordu. Boşluk sabit bir dp değil, cihazın o an bildirdiği değer;
+     * markaya, gezinme kipine, yatay ekrana ve çentiğe göre değişiyor.
+     * Boşluğu sistemin kendisi bıraktığı eski sürümlerde buraya boşluk
+     * ulaşmaz (Android 14'te klavye eskisiyle piksel piksel aynı), çift
+     * boşluk olmaz.
+     */
+    private fun sistemCubuklarininUstundeDur(v: View) {
+        val kenar = dp(8)
+        ViewCompat.setOnApplyWindowInsetsListener(v) { gorunum, insets ->
+            // systemBars: gezinme çubuğu ve klavyenin kendi geri/değiştir
+            // çubuğu (captionBar olarak gelir). Yatay ekranda çubuk ve
+            // çentik yanda kalabilir.
+            val cubuk = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            // Çubuğu gizlenmiş jest kipinde de alttan kaydırma alanı
+            // sistemindir; tuşlar oraya oturmasın. Yalnız Android 15+:
+            // öncesinde bu alanı sistem zaten boş bırakıyordu ve eski
+            // sürümler jest alanını tüketmeden de iletebildiği için boşluk
+            // iki kez sayılabilirdi.
+            val jest = if (Build.VERSION.SDK_INT >= 35) {
+                insets.getInsets(WindowInsetsCompat.Type.mandatorySystemGestures()).bottom
+            } else 0
+            gorunum.setPadding(
+                kenar + cubuk.left,
+                kenar,
+                kenar + cubuk.right,
+                kenar + maxOf(cubuk.bottom, jest)
+            )
+            // Alttaki düğmeleri sistem mi çiziyor? Dokunulabilir alan var ama
+            // klavyenin kendi çubuğu (captionBar) yoksa evet: 3 tuşlu
+            // gezinme. Jest kipinde klavyenin kendi çubuğu da dokunulabilir
+            // sayıldığı için tappableElement tek başına yetmiyor (ölçüldü).
+            cubukSimgeleriniUydur(
+                sistemDugmeleri =
+                    insets.getInsets(WindowInsetsCompat.Type.tappableElement()).bottom > 0 &&
+                        insets.getInsets(WindowInsetsCompat.Type.captionBar()).bottom == 0
+            )
+            WindowInsetsCompat.CONSUMED
+        }
+        // setInputView ile sonradan takılan görünüm de boşlukları alsın.
+        v.doOnAttach { ViewCompat.requestApplyInsets(it) }
+    }
+
+    /**
+     * Çubuk simgeleri klavye zemininde okunsun. Yalnız Android 15+: klavye
+     * zemini çubuğun arkasına orada uzanıyor. Öncesinde çubuğu sistem kendi
+     * zemininde çiziyor; ona dokunulmaz.
+     *
+     * Jest kipinde geri/klavye değiştir çubuğunu klavye penceresi kendisi
+     * çizer ve simge rengini buradan alır: açık temada koyu simge. 3 tuşlu
+     * gezinmede düğmeleri sistem ya da başlatıcı çizer; Pixel başlatıcısı
+     * klavye açıkken onları her durumda beyaz çiziyor (Gboard'da da aynı) ve
+     * açık zeminde kayboluyorlardı. Orada sistemin varsayılanı kalır:
+     * çubuğun arkasında koyu yarı saydam perde, açık simge.
+     */
+    private fun cubukSimgeleriniUydur(sistemDugmeleri: Boolean) {
+        if (Build.VERSION.SDK_INT < 35) return
+        val w = window?.window ?: return
+        val koyuSimge = !sistemDugmeleri &&
+            geceKipi() != android.content.res.Configuration.UI_MODE_NIGHT_YES
+        val denetci = WindowCompat.getInsetsController(w, w.decorView)
+        // isAppearanceLightNavigationBars: açık çubuk = koyu simge.
+        if (denetci.isAppearanceLightNavigationBars != koyuSimge) {
+            denetci.isAppearanceLightNavigationBars = koyuSimge
+        }
+    }
+
     override fun onCreateInputView(): View {
         uygulananDil = AppLocale.currentTag(this)
         uygulananGece = geceKipi()
@@ -156,6 +254,7 @@ class VaultImeService : InputMethodService() {
             setBackgroundColor(color(R.color.ime_background))
             setPadding(dp(8), dp(8), dp(8), dp(8))
         }
+        sistemCubuklarininUstundeDur(root)
 
         // Üst çubuk
         val header = LinearLayout(this).apply {
@@ -195,6 +294,8 @@ class VaultImeService : InputMethodService() {
             textSize = 15f
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
+        // Tuşlar kapalıyken arama metnine dokunmak onları yeniden açar.
+        searchLabel.setOnClickListener { if (!searching) toggleSearch() }
         searchRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -203,7 +304,7 @@ class VaultImeService : InputMethodService() {
             setPadding(dp(12), dp(6), dp(6), dp(6))
             addView(searchLabel)
             addView(repeatingButton("⌫") { backspaceQuery(); haptic() })
-            addView(flatButton("✕") { toggleSearch() })
+            addView(flatButton("✕") { clearSearch() })
         }
         root.addView(searchRow, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
@@ -213,8 +314,11 @@ class VaultImeService : InputMethodService() {
             orientation = LinearLayout.VERTICAL
         }
         scroll = ScrollView(this).apply {
+            // Ağırlık yalnız taşmada iş görür: klavye sığmazsa (yatay ekran,
+            // kısa telefon) en alttaki tuşlar ve çubuk boşluğu kesilmez,
+            // liste kısalır. Sığdığında yükseklik aynen 220 dp kalır.
             layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(220)
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(220), 1f
             )
             addView(content)
         }
@@ -240,8 +344,11 @@ class VaultImeService : InputMethodService() {
         uygulananDil = simdikiDil
         uygulananGece = simdikiGece
         selected = null
+        // Arama korunur, yalnız tuş ızgarası kapanır: yeni alanda sıradaki iş
+        // sonuçlardan kaydı seçmek. Arama doluysa satırı (metin, ⌫, ✕)
+        // görünür kalır; ekran arada kapandıysa arama silinir.
         searching = false
-        query = ""
+        kilittenKalanAramayiSil()
         applySearchVisibility()
         refresh()
     }
@@ -253,6 +360,7 @@ class VaultImeService : InputMethodService() {
      */
     override fun onWindowShown() {
         super.onWindowShown()
+        kilittenKalanAramayiSil()
         // onStartInputView az önce tazelediyse ikinci çözme gereksiz.
         if (SystemClock.uptimeMillis() - sonTazeleme > 300) refresh()
     }
@@ -405,22 +513,64 @@ class VaultImeService : InputMethodService() {
 
     // --- Arama tuşları ---------------------------------------------------
 
+    /**
+     * 🔍 yalnız tuş ızgarasını açıp kapatır, aramayı SİLMEZ. Arama doluyken
+     * kapatılırsa satırı görünür kalır: liste neye göre süzülüyor hep
+     * görünsün. Silmenin yolu ✕ ([clearSearch]) ya da ⌫.
+     */
     private fun toggleSearch() {
         searching = !searching
-        query = ""
         applySearchVisibility()
         render()
     }
 
+    /** ✕: aramayı siler, satırı ve tuşları kapatır. */
+    private fun clearSearch() {
+        query = ""
+        searching = false
+        applySearchVisibility()
+        render()
+    }
+
+    /** Arama yazıldığından beri kasa kilitlendiyse (ekran kapandıysa) aramayı sil. */
+    private fun kilittenKalanAramayiSil() {
+        if (query.isNotEmpty() && aramaNesli != VaultSession.generation) {
+            query = ""
+            searching = false
+        }
+    }
+
     private fun applySearchVisibility() {
-        val visible = searching && selected == null
-        searchRow.visibility = if (visible) View.VISIBLE else View.GONE
-        keyGrid.visibility = if (visible) View.VISIBLE else View.GONE
+        // Satır arama doluyken de görünür (süzgecin kendisi ve ✕ orada);
+        // tuşlar yalnız 🔍 açıkken. Kayıt seçiliyken ikisi de gizlenir.
+        val satir = selected == null && (searching || query.isNotEmpty())
+        val tuslar = selected == null && searching
+        searchRow.visibility = if (satir) View.VISIBLE else View.GONE
+        keyGrid.visibility = if (tuslar) View.VISIBLE else View.GONE
+        // Ağırlık: sığmayınca kısalan liste olsun, tuşlar değil (onCreateInputView).
         scroll.layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
-            if (visible) dp(120) else dp(220)
+            when {
+                tuslar -> dp(120)
+                // Yalnız satır varken klavye düz listeyle aynı boyda kalsın.
+                satir -> dp(220) - searchRowHeight()
+                else -> dp(220)
+            },
+            1f
         )
         updateSearchLabel()
+    }
+
+    /** Arama satırının kapladığı yükseklik (kenar boşlukları dahil). */
+    private fun searchRowHeight(): Int {
+        if (searchRow.height == 0) {
+            searchRow.measure(
+                View.MeasureSpec.makeMeasureSpec(resources.displayMetrics.widthPixels, View.MeasureSpec.AT_MOST),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+            )
+        }
+        val yukseklik = if (searchRow.height > 0) searchRow.height else searchRow.measuredHeight
+        return yukseklik + dp(8)
     }
 
     private fun updateSearchLabel() {
@@ -430,6 +580,7 @@ class VaultImeService : InputMethodService() {
 
     private fun appendToQuery(ch: String) {
         query += ch
+        aramaNesli = VaultSession.generation
         updateSearchLabel()
         render()
     }

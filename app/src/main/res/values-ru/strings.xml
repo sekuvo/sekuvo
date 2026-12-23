@@ -65,6 +65,9 @@
     <string name="bt_err_unsupported">Этот телефон не поддерживает профиль клавиатуры Bluetooth (HID).</string>
     <string name="bt_err_register">Не удалось зарегистрировать HID — возможно, телефон это не поддерживает.</string>
     <string name="bt_err_connect">Не удалось начать соединение. Включён ли Bluetooth на другом устройстве?</string>
+    <string name="bt_err_bonding">Сопряжение с %1$s не завершено. Удалите сопряжение с обеих сторон (на этом телефоне и на компьютере), затем выполните его заново через мастер настройки.</string>
+    <string name="bt_err_connect_refused">%1$s не принял подключение. Проверьте, что на нём включён Bluetooth и он находится рядом. Если не получится и теперь, удалите сопряжение с обеих сторон и выполните его заново через мастер настройки.</string>
+    <string name="bt_err_register_stuck">Bluetooth телефона не завершил подготовку клавиатуры. Нажмите «Повторить». Если не поможет, выключите и снова включите Bluetooth; если и это не поможет, перезагрузите телефон.</string>
     <string name="bt_err_no_link">Нет соединения — выберите устройство снова.</string>
     <string name="bt_err_queue">Очередь отправки Bluetooth перестала отвечать; ввод остановился на символе %1$d. Выберите более низкую скорость.</string>
 
@@ -93,6 +96,7 @@
     <string name="bt_title">Ввод на компьютере: %1$s</string>
     <string name="bt_permission_required">Требуется разрешение на Bluetooth. Без него эта функция не работает.</string>
     <string name="bt_preparing">Подготовка клавиатуры Bluetooth…</string>
+    <string name="bt_retry">Повторить</string>
     <string name="bt_pick_computer">Выберите свой компьютер (он должен быть уже сопряжён с телефоном по Bluetooth):</string>
     <string name="bt_no_bonded_devices">Сопряжённых устройств пока нет. Настройки → Мастер настройки Bluetooth проведёт вас через сопряжение шаг за шагом.</string>
     <string name="bt_no_computers">Среди сопряжённых устройств нет компьютеров. Покажите все устройства ниже или отметьте звёздочкой то, которым пользуетесь.</string>
@@ -103,6 +107,10 @@
     <string name="bt_unstar">Удалить из избранного</string>
     <string name="bt_connecting">Подключение к %1$s…</string>
     <string name="bt_connected">✓ %1$s подключён</string>
+    <string name="bt_offer_title">Подключиться к %1$s?</string>
+    <string name="bt_offer_body">%1$s пытается подключиться к этому телефону, но вы его не выбирали. Подключайте, только если это компьютер, на котором вы хотите набрать текст.</string>
+    <string name="bt_offer_connect">Подключить</string>
+    <string name="bt_offer_decline">Не этот</string>
     <string name="bt_layout_heading">Раскладка клавиатуры ВАШЕГО КОМПЬЮТЕРА (не телефона):</string>
     <string name="bt_layout_warning">Компьютер сам интерпретирует коды клавиш — если вы выберете неверную раскладку, такие символы, как @ \" ?, незаметно превратятся в другие.</string>
     <string name="bt_selected_layout">Выбранная раскладка: %1$s</string>
@@ -200,6 +208,7 @@
     <string name="home_import_text">Импорт из текста</string>
     <string name="home_add_cd">Добавить</string>
     <string name="home_search_hint">Поиск записей</string>
+    <string name="home_search_clear_cd">Очистить поиск</string>
     <string name="home_manage_tags_cd">Управление метками</string>
     <string name="home_empty_vault">Ваше хранилище готово — добавьте первую запись кнопкой + внизу справа.</string>
     <string name="home_entry_unreadable">Запись не открывается</string>
@@ -637,7 +646,6 @@
     <string name="setup_prep_bt_on">Bluetooth включён</string>
     <string name="setup_prep_bt_on_button">Включить</string>
     <string name="setup_prep_hid">Телефон готов работать как клавиатура</string>
-    <string name="setup_prep_hid_slow">Слишком долго? Выключите и снова включите Bluetooth.</string>
     <string name="setup_pair_title">Сопряжение с компьютером</string>
     <string name="setup_pair_choice_body">Этот телефон уже сопряжён с компьютером. Что вы хотите сделать?</string>
     <string name="setup_pair_existing">Мой компьютер уже сопряжён</string>
@@ -656,6 +664,7 @@
     <string name="setup_pair_visible_warning">Sekuvo не может сам сделать телефон видимым. С помощью кнопки ниже откройте настройки Bluetooth на телефоне и, если увидите пункт «Добавить устройство», нажмите на него: телефон виден, только пока открыт экран сопряжения. Как только имя вашего телефона появится в списке на компьютере, сразу вернитесь на этот экран — пока Sekuvo работает в фоновом режиме, компьютер не видит телефон как клавиатуру.</string>
     <string name="setup_pair_step3">Вернулись в Sekuvo? Теперь выполните сопряжение</string>
     <string name="setup_pair_step3_body">Не закрывая этот экран, нажмите на имя вашего телефона на компьютере. Если на обоих экранах появится одинаковый код, подтвердите его с ОБЕИХ сторон.</string>
+    <string name="setup_pair_unknown_device_hint">Имени вашего телефона нет в списке компьютера? Сначала выполните шаг 2. Не выбирайте пункт без имени или показанный как неизвестное устройство.</string>
     <string name="setup_pair_returned">✓ Вы снова в Sekuvo — теперь нажмите на имя вашего телефона на компьютере.</string>
     <string name="setup_pair_macos_assistant">Если на Mac откроется «Ассистент настройки клавиатуры», закройте его.</string>
     <string name="setup_pair_waiting">Ожидание сопряжения с компьютером…</string>
@@ -708,4 +717,16 @@
     <string name="edit_brand_search">Поиск</string>
     <string name="edit_brand_choose">Выберите логотип</string>
     <string name="edit_brand_note">Логотипы — товарные знаки их владельцев и показываются только для того, чтобы вы узнавали свои аккаунты.</string>
+    <string name="edit_brand_custom">Свой значок</string>
+    <string name="edit_brand_from_image">Добавить из изображения</string>
+    <string name="edit_brand_from_image_note">Хранится в зашифрованном виде внутри этой записи. Само фото не сохраняется.</string>
+    <string name="edit_brand_your_icons">Ваши значки</string>
+    <string name="icon_opening">Открываем изображение…</string>
+    <string name="icon_crop_title">Обрезка значка</string>
+    <string name="icon_crop_hint">Перетащите, чтобы разместить. Сведите пальцы или используйте кнопки для масштаба.</string>
+    <string name="icon_crop_zoom_in">Увеличить</string>
+    <string name="icon_crop_zoom_out">Уменьшить</string>
+    <string name="icon_crop_use">Использовать</string>
+    <string name="icon_error_open">Не удалось открыть изображение. Попробуйте JPEG или PNG.</string>
+    <string name="icon_error_too_big">Изображение слишком большое (больше 40 МБ).</string>
 </resources>

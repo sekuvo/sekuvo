@@ -67,22 +67,64 @@ struct EmptyBrandBadge: View {
     }
 }
 
+/// `data.icon` metni → çizilebilir resim; okunamazsa nil. Çözme `IkonBicimi`'nde
+/// (saf Swift ve zlib); sistemin resim çözücüsüne (ImageIO) gitmez.
+func ikonGoruntusu(_ metin: String) -> CGImage? {
+    guard !metin.isEmpty, let ikon = IkonBicimi.metinden(metin),
+          let saglayici = CGDataProvider(data: Data(ikon.rgba) as CFData),
+          let renk = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+    return CGImage(width: ikon.kenar, height: ikon.kenar, bitsPerComponent: 8, bitsPerPixel: 32,
+                   bytesPerRow: ikon.kenar * 4, space: renk,
+                   bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue),
+                   provider: saglayici, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
+}
+
+/// Kaydın kendi ikonu (Android: `OzelIkonRozeti`): `BrandBadge` ile aynı ölçü
+/// ve köşe; saydam yerler rozet zemininde görünür. `resim` nil ise (okunamayan
+/// ikon) yer tutucu çizilir.
+struct OzelIkonRozeti: View {
+    let resim: CGImage?
+    var size: CGFloat = 42
+
+    var body: some View {
+        ZStack {
+            Theme.surfaceContainerHighest
+            if let resim {
+                Image(decorative: resim, scale: 1).resizable().interpolation(.high).scaledToFill()
+            } else {
+                Image(systemName: "photo")
+                    .font(.system(size: size * 0.42, weight: .medium))
+                    .foregroundStyle(Theme.onSurfaceVariant)
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: size / 3))
+        .overlay(RoundedRectangle(cornerRadius: size / 3).strokeBorder(Theme.outline.opacity(0.35), lineWidth: 1))
+    }
+}
+
 /// Düzenleme ekranındaki "Logo" satırı ve seçici (Android: `BrandRow`).
-/// `choice`: "" otomatik, `none` yok, ya da katalog kimliği.
+/// `choice`: "" otomatik, `none` yok, ya da katalog kimliği. `icon`: kaydın
+/// kendi ikonu (Android'de resimden eklenir); doluysa logonun önüne geçer,
+/// bir logo seçmek onu bırakır. iOS şimdilik ikon eklemez.
 struct BrandRow: View {
     @Binding var choice: String
+    @Binding var icon: String
     let auto: Brand?
     @State private var acik = false
+    @State private var ikonResmi: CGImage?
 
     var body: some View {
         let secili = Brands.byId(choice)
         let gosterilen = choice == Brands.none ? nil : (secili ?? auto)
         Button { acik = true } label: {
             HStack(spacing: 12) {
-                if let gosterilen { BrandBadge(brand: gosterilen, size: 36) } else { EmptyBrandBadge() }
+                if !icon.isEmpty { OzelIkonRozeti(resim: ikonResmi, size: 36) }
+                else if let gosterilen { BrandBadge(brand: gosterilen, size: 36) } else { EmptyBrandBadge() }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L("edit_brand_title")).foregroundStyle(Theme.onSurface)
-                    Text(choice == Brands.none ? L("edit_brand_none")
+                    Text(!icon.isEmpty ? L("edit_brand_custom")
+                         : choice == Brands.none ? L("edit_brand_none")
                          : secili?.name ?? (auto.map { L("edit_brand_auto_found", $0.name) } ?? L("edit_brand_auto_none")))
                         .font(.footnote).foregroundStyle(Theme.onSurfaceVariant)
                 }
@@ -90,15 +132,20 @@ struct BrandRow: View {
                 Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Theme.onSurfaceVariant)
             }
         }
+        // Form her tuşta yeniden çizilir; ikon yalnız değişince çözülür.
+        .onChange(of: icon, initial: true) { _, yeni in ikonResmi = ikonGoruntusu(yeni) }
         .sheet(isPresented: $acik) {
-            NavigationStack { BrandPickerSheet(choice: $choice, auto: auto) }
+            NavigationStack { BrandPickerSheet(choice: $choice, icon: $icon, iconImage: ikonResmi, auto: auto) }
         }
     }
 }
 
-/// Arama kutulu marka listesi: Otomatik, Logo yok, sonra katalog (ada göre).
+/// Arama kutulu marka listesi: (varsa) kendi ikonu, Otomatik, Logo yok, sonra
+/// katalog (ada göre). Bir marka seçmek kendi ikonu bırakır.
 struct BrandPickerSheet: View {
     @Binding var choice: String
+    @Binding var icon: String
+    var iconImage: CGImage? = nil
     let auto: Brand?
     @Environment(\.dismiss) private var kapat
     @State private var arama = ""
@@ -109,17 +156,25 @@ struct BrandPickerSheet: View {
             .filter { b in q.isEmpty || Brands.normalize(b.name).contains(q)
                 || b.domains.contains { $0.contains(arama.trimmingCharacters(in: .whitespaces).lowercased()) } }
             .sorted { Brands.normalize($0.name) < Brands.normalize($1.name) }
+        let markaSecili = icon.isEmpty
         List {
             if q.isEmpty {
-                satir(secili: choice.isEmpty || (choice != Brands.none && Brands.byId(choice) == nil),
+                if !icon.isEmpty {
+                    satir(secili: true, metin: L("edit_brand_custom")) { OzelIkonRozeti(resim: iconImage, size: 32) } secim: {}
+                }
+                satir(secili: markaSecili && (choice.isEmpty || (choice != Brands.none && Brands.byId(choice) == nil)),
                       metin: auto.map { L("edit_brand_auto_found", $0.name) } ?? L("edit_brand_auto")) {
                     if let auto { BrandBadge(brand: auto, size: 32) } else { EmptyBrandBadge(size: 32, symbol: "sparkles") }
-                } secim: { choice = "" }
-                satir(secili: choice == Brands.none, metin: L("edit_brand_none")) { EmptyBrandBadge(size: 32) } secim: { choice = Brands.none }
+                } secim: { choice = ""; icon = "" }
+                satir(secili: markaSecili && choice == Brands.none, metin: L("edit_brand_none")) { EmptyBrandBadge(size: 32) } secim: {
+                    choice = Brands.none; icon = ""
+                }
             }
             Section {
                 ForEach(liste) { b in
-                    satir(secili: choice == b.id, metin: b.name) { BrandBadge(brand: b, size: 32) } secim: { choice = b.id }
+                    satir(secili: markaSecili && choice == b.id, metin: b.name) { BrandBadge(brand: b, size: 32) } secim: {
+                        choice = b.id; icon = ""
+                    }
                 }
             } footer: {
                 Text(L("edit_brand_note"))
