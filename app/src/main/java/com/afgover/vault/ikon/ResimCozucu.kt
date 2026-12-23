@@ -89,7 +89,11 @@ object ResimCozucu {
         val ayar = Bundle().apply {
             putParcelable(ContentResolver.EXTRA_SIZE, Point(ResimCozucuServisi.MAX_KENAR, ResimCozucuServisi.MAX_KENAR))
         }
-        return context.contentResolver.openTypedAssetFile(uri, "image/*", ayar, null)?.createInputStream()
+        // openTypedAssetFile API 29'da geldi (minSdk 26); Android 8-9'da
+        // NoSuchMethodError verir ve o Exception değil, Error'dur: dene()'nin
+        // yakalayıcısını aşıp uygulamayı düşürürdü. Aynı işi API 19'dan beri
+        // openTypedAssetFileDescriptor yapar.
+        return context.contentResolver.openTypedAssetFileDescriptor(uri, "image/*", ayar, null)?.createInputStream()
     }
 
     private suspend fun dene(app: Context, ac: () -> InputStream?): Sonuc {
