@@ -212,20 +212,24 @@ public final class VaultStore {
     ///   kasaya hiç dokunulmaz.
     /// - Etiketler adla, büyük/küçük harf gözetmeden eşleşir; olmayan etiket
     ///   yedekteki renk ve ikonla, renk yoksa paletten oluşturulur.
-    /// - Kasada en çok bir araç çıpası olur: gelen çıpa mevcut olandan
-    ///   yeniyse onun yerine geçer, değilse alınmaz.
+    /// - Kasada en çok bir araç çıpası olur ve onu yalnız "tümünü değiştir"
+    ///   (tam geri yükleme) getirir: gelenlerin en yenisi. Ekleme kipi
+    ///   zarftaki çıpayı almaz, kasadakine dokunmaz. Eklenen zarflar
+    ///   çoğunlukla bilgisayardaki aktarım aracından gelir ve çıpa o aracı
+    ///   doğrulamak için var: araç çıpayı yazabilseydi, değiştirilmiş bir
+    ///   aktar.html kendi özetini çıpa yapar, sonraki karşılaştırma da onu
+    ///   doğru gösterirdi (Android ile aynı kural).
     /// - Dönen sayı kullanıcının listede göreceği kayıtlardır: çıpa sayılmaz
     ///   (eskiden "6 kayıt eklendi" deyip listeye 5 kayıt koyuyordu).
     @discardableResult
     public func apply(_ sonuc: Backup.ImportResult, replace: Bool) throws -> Int {
         guard !sonuc.entries.isEmpty else { return 0 }
 
-        // Çıpalar: gelenlerden yalnız en yenisi kalır.
+        // Çıpa yalnız tam geri yüklemede gelir: gelenlerden en yenisi.
         var gelen = sonuc.entries.filter { !$0.anchor }
-        let yeniCapa = sonuc.entries.filter(\.anchor).max { $0.updatedAt < $1.updatedAt }
+        let yeniCapa = replace ? sonuc.entries.filter(\.anchor).max { $0.updatedAt < $1.updatedAt } : nil
         // Yalnız çıpa taşıyan zarf boştur ve hiçbir şey yapmaz: "tümünü
-        // değiştir" ile kasayı boşaltamaz, "ekle" ile de yalnız çıpayı
-        // değiştirmez (Android ile aynı kural).
+        // değiştir" ile kasayı boşaltamaz (Android ile aynı kural).
         if gelen.isEmpty { return 0 }
 
         // 1. Kasaya dokunmadan önce: boyut denetimi ve şifreleme.
@@ -249,22 +253,16 @@ public final class VaultStore {
                 adla[ad.lowercased()] = id
                 sayi += 1
             }
+            // Çıpa yalnız burada, kasa silindikten sonra yazılır: ekleme
+            // kipinde `hazir` çıpa taşımaz.
             if replace { try store.deleteAllEntries() }
-            var mevcutCapa: EntryStore.Row?
-            if !replace { mevcutCapa = try store.all().first(where: \.anchor) }
             yazilan = 0
             for (e, uid, blob) in hazir {
-                var satir = EntryStore.Row(type: e.type.rawValue, title: "", blob: blob,
+                let satir = EntryStore.Row(type: e.type.rawValue, title: "", blob: blob,
                                            createdAt: e.createdAt, updatedAt: e.updatedAt, quick: e.quick,
                                            tags: TagIds.serialize(e.tagNames.compactMap { adla[$0.lowercased()] }),
                                            noteKind: e.noteKind.rawValue, sortIndex: e.sortIndex, anchor: e.anchor, uid: uid)
-                if e.anchor, let mevcutCapa {
-                    guard e.updatedAt >= mevcutCapa.updatedAt else { continue }
-                    satir.id = mevcutCapa.id
-                    try store.update(satir)
-                } else {
-                    try store.insert(satir)
-                }
+                try store.insert(satir)
                 if !e.anchor { yazilan += 1 }
             }
         }

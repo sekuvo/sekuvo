@@ -128,6 +128,13 @@ writer whose JSON leaves `/` unescaped (Python's `json`, `JSON.stringify`)
 counts each `/` twice to measure the same size, as `aktar.html` and
 `tools/vault-clip.py` do.
 
+A vault keeps at most one tool anchor, and only a full restore ("replace
+all") brings one: the newest `anchor` entry in the payload. An import that
+adds entries ignores `anchor` entries and leaves the vault's anchor as it
+is. Such payloads usually come from the computer-side tool, and the anchor
+is what checks that tool. A payload with no entries besides anchors is
+empty and changes nothing.
+
 ### `data`
 
 String fields, each written only when non-empty and read as `""` when

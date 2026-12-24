@@ -10,6 +10,10 @@ import org.junit.Test
  * sayılmaz. Yalnız çıpa taşıyan bir yedek "tümünü değiştir" ile kasayı
  * boşaltıyordu; "ekle" ikinci bir çıpa satırı açıyordu (ikinci tur denetim).
  * Depo bu ayrımla çalışır: çıpa dışında kayıt yoksa zarf boştur.
+ *
+ * Çıpayı yalnız "tümünü değiştir" getirir. Ekleme kipindeki zarf çoğunlukla
+ * bilgisayardaki aktarım aracından gelir; değiştirilmiş bir araç kendi
+ * özetini çıpa diye koyabiliyordu.
  */
 class CipaIceAktarmaTest {
 
@@ -25,29 +29,51 @@ class CipaIceAktarmaTest {
 
     @Test
     fun `yalniz cipa tasiyan yedekte kayit yok`() {
-        val (kayitlar, capa) = VaultRepository.capayiAyir(listOf(kayit("aktar.html", capa = true)))
+        val yedek = listOf(kayit("aktar.html", capa = true))
+        val (kayitlar, capa) = VaultRepository.capayiAyir(yedek, replace = true)
         assertTrue(kayitlar.isEmpty())
         assertEquals("aktar.html", capa?.title)
+
+        val (ekle, ekleCapa) = VaultRepository.capayiAyir(yedek, replace = false)
+        assertTrue(ekle.isEmpty())
+        assertNull(ekleCapa)
     }
 
     @Test
-    fun `birden cok cipadan en yenisi kalir`() {
+    fun `tumunu degistirde birden cok cipadan en yenisi kalir`() {
         val (kayitlar, capa) = VaultRepository.capayiAyir(
             listOf(
                 kayit("eski", guncel = 100, capa = true),
                 kayit("not"),
                 kayit("yeni", guncel = 300, capa = true),
                 kayit("orta", guncel = 200, capa = true)
-            )
+            ),
+            replace = true
         )
         assertEquals(listOf("not"), kayitlar.map { it.title })
         assertEquals("yeni", capa?.title)
     }
 
     @Test
-    fun `cipasiz yedekte kayitlarin hepsi kalir`() {
-        val (kayitlar, capa) = VaultRepository.capayiAyir(listOf(kayit("bir"), kayit("iki")))
-        assertEquals(listOf("bir", "iki"), kayitlar.map { it.title })
+    fun `ekleme kipi cipayi hic almaz`() {
+        // Değiştirilmiş bir aracın zarfı: gerçek kayıt + ileri tarihli çıpa.
+        val (kayitlar, capa) = VaultRepository.capayiAyir(
+            listOf(
+                kayit("Sunucu SSH"),
+                kayit("sahte-ozet", guncel = Long.MAX_VALUE, capa = true)
+            ),
+            replace = false
+        )
+        assertEquals(listOf("Sunucu SSH"), kayitlar.map { it.title })
         assertNull(capa)
+    }
+
+    @Test
+    fun `cipasiz yedekte kayitlarin hepsi kalir`() {
+        for (replace in listOf(true, false)) {
+            val (kayitlar, capa) = VaultRepository.capayiAyir(listOf(kayit("bir"), kayit("iki")), replace)
+            assertEquals(listOf("bir", "iki"), kayitlar.map { it.title })
+            assertNull(capa)
+        }
     }
 }
