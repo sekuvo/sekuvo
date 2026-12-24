@@ -1,3 +1,4 @@
+import PhotosUI
 import SekuvoCore
 import SwiftUI
 
@@ -79,6 +80,13 @@ func ikonGoruntusu(_ metin: String) -> CGImage? {
                    provider: saglayici, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
 }
 
+/// Seçicideki "Kendi ikonların" öğesi: alan metni ve çözülmüş resmi (Android: `KendiIkon`).
+struct KendiIkon: Identifiable {
+    let metin: String
+    let resim: CGImage
+    var id: String { metin }
+}
+
 /// Kaydın kendi ikonu (Android: `OzelIkonRozeti`): `BrandBadge` ile aynı ölçü
 /// ve köşe; saydam yerler rozet zemininde görünür. `resim` nil ise (okunamayan
 /// ikon) yer tutucu çizilir.
@@ -105,25 +113,52 @@ struct OzelIkonRozeti: View {
 
 /// Düzenleme ekranındaki "Logo" satırı ve seçici (Android: `BrandRow`).
 /// `choice`: "" otomatik, `none` yok, ya da katalog kimliği. `icon`: kaydın
-/// kendi ikonu (Android'de resimden eklenir); doluysa logonun önüne geçer,
-/// bir logo seçmek onu bırakır. iOS şimdilik ikon eklemez.
+/// kendi ikonu; doluysa logonun önüne geçer, bir logo seçmek onu bırakır.
+///
+/// Resimden ekleme (iOS 26+): sistemin fotoğraf seçicisi izin istemez, yalnız
+/// seçilen resmi verir. Dosya ana süreçte çözülmez: baytlar yardımcı uzantıya
+/// gider (`ResimCozucuIstemcisi`), dönen ham piksellerle kırpıcı açılır.
+/// Daha eski iOS'ta seçicide yalnız kasadaki ikonlar ("Kendi ikonların") var.
 struct BrandRow: View {
     @Binding var choice: String
     @Binding var icon: String
     let auto: Brand?
+    @Environment(VaultModel.self) private var kasa
     @State private var acik = false
     @State private var ikonResmi: CGImage?
+    /// Seçicide "Resimden ekle"ye basıldı: seçici kapanınca fotoğraflar açılır.
+    @State private var resimIstendi = false
+    @State private var fotoAcik = false
+    @State private var fotoSecimi: PhotosPickerItem?
+    @State private var cozuluyor = false
+    @State private var kirpilacak: KirpmaIstegi?
+
+    /// Kırpıcıya giden resim (tam ekran sayfanın öğesi).
+    struct KirpmaIstegi: Identifiable {
+        let id = UUID()
+        let resim: HamResim
+    }
+
+    /// Kasadaki ikonlar; yeni kırpılmış, henüz kaydedilmemiş ikon da başta görünür.
+    private var ikonlar: [KendiIkon] {
+        if !icon.isEmpty, let ikonResmi, !kasa.kendiIkonlar.contains(where: { $0.metin == icon }) {
+            return [KendiIkon(metin: icon, resim: ikonResmi)] + kasa.kendiIkonlar
+        }
+        return kasa.kendiIkonlar
+    }
 
     var body: some View {
         let secili = Brands.byId(choice)
         let gosterilen = choice == Brands.none ? nil : (secili ?? auto)
         Button { acik = true } label: {
             HStack(spacing: 12) {
-                if !icon.isEmpty { OzelIkonRozeti(resim: ikonResmi, size: 36) }
+                if cozuluyor { ProgressView().frame(width: 36, height: 36) }
+                else if !icon.isEmpty { OzelIkonRozeti(resim: ikonResmi, size: 36) }
                 else if let gosterilen { BrandBadge(brand: gosterilen, size: 36) } else { EmptyBrandBadge() }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L("edit_brand_title")).foregroundStyle(Theme.onSurface)
-                    Text(!icon.isEmpty ? L("edit_brand_custom")
+                    Text(cozuluyor ? L("icon_opening")
+                         : !icon.isEmpty ? L("edit_brand_custom")
                          : choice == Brands.none ? L("edit_brand_none")
                          : secili?.name ?? (auto.map { L("edit_brand_auto_found", $0.name) } ?? L("edit_brand_auto_none")))
                         .font(.footnote).foregroundStyle(Theme.onSurfaceVariant)
@@ -132,21 +167,74 @@ struct BrandRow: View {
                 Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Theme.onSurfaceVariant)
             }
         }
+        .disabled(cozuluyor)
         // Form her tuşta yeniden çizilir; ikon yalnız değişince çözülür.
         .onChange(of: icon, initial: true) { _, yeni in ikonResmi = ikonGoruntusu(yeni) }
-        .sheet(isPresented: $acik) {
-            NavigationStack { BrandPickerSheet(choice: $choice, icon: $icon, iconImage: ikonResmi, auto: auto) }
+        .sheet(isPresented: $acik, onDismiss: {
+            // Fotoğraf seçici, bu sayfa tamamen kapandıktan sonra açılır.
+            if resimIstendi { resimIstendi = false; fotoAcik = true }
+        }) {
+            NavigationStack {
+                BrandPickerSheet(choice: $choice, icon: $icon, ikonlar: ikonlar, auto: auto,
+                                 resimdenEkle: Self.resimdenEklenebilir ? { resimIstendi = true } : nil)
+            }
+        }
+        .photosPicker(isPresented: $fotoAcik, selection: $fotoSecimi, matching: .images,
+                      preferredItemEncoding: .compatible)
+        .onChange(of: fotoSecimi) { _, oge in
+            guard let oge else { return }
+            fotoSecimi = nil
+            coz(oge)
+        }
+        .fullScreenCover(item: $kirpilacak) { istek in
+            IkonKirpici(resim: istek.resim, onIptal: { kirpilacak = nil }) { metin in
+                icon = metin
+                kirpilacak = nil
+            }
+        }
+    }
+
+    /// Yardımcı uzantı (Apple'ın sıkı kum havuzu) iOS 26 ile geldi; daha eski
+    /// sürümde resim ana süreçte çözülmesin diye resimden ekleme hiç yok.
+    static var resimdenEklenebilir: Bool {
+        if #available(iOS 26.0, *) { true } else { false }
+    }
+
+    private func coz(_ oge: PhotosPickerItem) {
+        guard #available(iOS 26.0, *) else { return }
+        cozuluyor = true
+        // Seçim anında fotoğraf seçici kapanmaya başlar. Uzantı sıcaksa çözüm
+        // bundan önce biter; kırpıcı o kapanış sürerken açılırsa iki geçiş
+        // çakışır ve sunum yarım kalır. Kırpıcı kapanış bittikten sonra açılır.
+        let acilabilir = ContinuousClock.now + .milliseconds(700)
+        Task {
+            defer { cozuluyor = false }
+            do {
+                guard let secilen = try await oge.loadTransferable(type: SecilenResim.self) else {
+                    throw ResimHatasi.acilamadi
+                }
+                guard let veri = secilen.veri else { throw ResimHatasi.cokBuyuk }
+                let resim = try await ResimCozucuIstemcisi.coz(veri)
+                try? await Task.sleep(until: acilabilir)
+                kirpilacak = KirpmaIstegi(resim: resim)
+            } catch ResimHatasi.cokBuyuk {
+                kasa.show(L("icon_error_too_big"))
+            } catch {
+                kasa.show(L("icon_error_open"))
+            }
         }
     }
 }
 
-/// Arama kutulu marka listesi: (varsa) kendi ikonu, Otomatik, Logo yok, sonra
-/// katalog (ada göre). Bir marka seçmek kendi ikonu bırakır.
+/// Arama kutulu marka listesi (Android: `BrandPickerDialog`): Resimden ekle,
+/// Kendi ikonların, Otomatik, Logo yok, sonra katalog (ada göre). Bir marka
+/// seçmek kendi ikonu bırakır. `resimdenEkle` nil ise (iOS 26 öncesi) o satır yok.
 struct BrandPickerSheet: View {
     @Binding var choice: String
     @Binding var icon: String
-    var iconImage: CGImage? = nil
+    var ikonlar: [KendiIkon] = []
     let auto: Brand?
+    var resimdenEkle: (() -> Void)? = nil
     @Environment(\.dismiss) private var kapat
     @State private var arama = ""
 
@@ -159,15 +247,48 @@ struct BrandPickerSheet: View {
         let markaSecili = icon.isEmpty
         List {
             if q.isEmpty {
-                if !icon.isEmpty {
-                    satir(secili: true, metin: L("edit_brand_custom")) { OzelIkonRozeti(resim: iconImage, size: 32) } secim: {}
+                if let resimdenEkle {
+                    Button { resimdenEkle(); kapat() } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "photo.badge.plus")
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(Theme.onPrimaryContainer)
+                                .frame(width: 32, height: 32)
+                                .background(Theme.primaryContainer, in: RoundedRectangle(cornerRadius: 11))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(L("edit_brand_from_image")).foregroundStyle(Theme.onSurface)
+                                Text(L("edit_brand_from_image_note")).font(.footnote).foregroundStyle(Theme.onSurfaceVariant)
+                            }
+                        }
+                    }
                 }
-                satir(secili: markaSecili && (choice.isEmpty || (choice != Brands.none && Brands.byId(choice) == nil)),
-                      metin: auto.map { L("edit_brand_auto_found", $0.name) } ?? L("edit_brand_auto")) {
-                    if let auto { BrandBadge(brand: auto, size: 32) } else { EmptyBrandBadge(size: 32, symbol: "sparkles") }
-                } secim: { choice = ""; icon = "" }
-                satir(secili: markaSecili && choice == Brands.none, metin: L("edit_brand_none")) { EmptyBrandBadge(size: 32) } secim: {
-                    choice = Brands.none; icon = ""
+                if !ikonlar.isEmpty {
+                    Section(L("edit_brand_your_icons")) {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 44), spacing: 6)], alignment: .leading, spacing: 6) {
+                            ForEach(Array(ikonlar.enumerated()), id: \.element.id) { i, k in
+                                let bu = k.metin == icon
+                                Button { icon = k.metin; kapat() } label: {
+                                    OzelIkonRozeti(resim: k.resim, size: 36)
+                                        .padding(4)
+                                        .overlay(RoundedRectangle(cornerRadius: 15)
+                                            .strokeBorder(bu ? Theme.primary : .clear, lineWidth: 2))
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(Text(verbatim: "\(L("edit_brand_your_icons")) \(i + 1)"))
+                                .accessibilityAddTraits(bu ? .isSelected : [])
+                            }
+                        }
+                        .padding(.vertical, 4)
+                    }
+                }
+                Section {
+                    satir(secili: markaSecili && (choice.isEmpty || (choice != Brands.none && Brands.byId(choice) == nil)),
+                          metin: auto.map { L("edit_brand_auto_found", $0.name) } ?? L("edit_brand_auto")) {
+                        if let auto { BrandBadge(brand: auto, size: 32) } else { EmptyBrandBadge(size: 32, symbol: "sparkles") }
+                    } secim: { choice = ""; icon = "" }
+                    satir(secili: markaSecili && choice == Brands.none, metin: L("edit_brand_none")) { EmptyBrandBadge(size: 32) } secim: {
+                        choice = Brands.none; icon = ""
+                    }
                 }
             }
             Section {

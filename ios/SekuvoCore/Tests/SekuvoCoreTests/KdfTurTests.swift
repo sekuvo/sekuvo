@@ -69,6 +69,17 @@ struct KdfTurTests {
         #expect(km.unlock(password: "baska") == nil)
     }
 
+    /// Sargı iOS'ta tam korumayla yazılır; macOS'taki istisna yalnız testlerin
+    /// Mac'in kilit durumuna bağlı kalmaması için.
+    @Test func sargiIOSteTamKorumaylaYazilir() {
+        #expect(KeyManager.yazmaSecenekleri.contains(.atomic))
+        #if os(macOS)
+        #expect(!KeyManager.yazmaSecenekleri.contains(.completeFileProtection))
+        #else
+        #expect(KeyManager.yazmaSecenekleri.contains(.completeFileProtection))
+        #endif
+    }
+
     @Test func zayifYedekParolasiKurali() {
         // Android'deki ZayifParolaTest ile aynı örnekler.
         #expect(Backup.isWeakPassword("Kisa-Parola1"))
