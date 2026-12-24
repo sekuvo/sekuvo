@@ -48,13 +48,22 @@ class VaultRepository(
         const val ANCHOR_TITLE = "aktar.html"
 
         /**
-         * İçe aktarılan kayıtlar → (çıpa dışındakiler, en yeni çıpa). Kasada en
-         * çok bir çıpa olur: yedekte birden çoğu varsa yalnız en yenisi alınır.
-         * iOS'taki `VaultStore.apply` ile aynı kural.
+         * İçe aktarılan kayıtlar → (çıpa dışındakiler, kasaya yazılacak çıpa).
+         *
+         * Kasada en çok bir çıpa olur: yedekte birden çoğu varsa yalnız en
+         * yenisi alınır. Çıpayı yalnız "tümünü değiştir" (tam geri yükleme)
+         * getirir; ekleme kipi onu hiç almaz. Eklenen zarflar çoğunlukla
+         * bilgisayardaki aktarım aracından gelir ve çıpa o aracı doğrulamak
+         * için var: araç çıpayı yazabilseydi, değiştirilmiş bir aktar.html
+         * kendi özetini çıpa yapar, sonraki karşılaştırma da onu doğru
+         * gösterirdi. iOS'taki `VaultStore.apply` ile aynı kural.
          */
-        fun capayiAyir(entries: List<DecryptedEntry>): Pair<List<DecryptedEntry>, DecryptedEntry?> {
+        fun capayiAyir(
+            entries: List<DecryptedEntry>,
+            replace: Boolean
+        ): Pair<List<DecryptedEntry>, DecryptedEntry?> {
             val (capalar, kayitlar) = entries.partition { it.anchor }
-            return kayitlar to capalar.maxByOrNull { it.updatedAt }
+            return kayitlar to (if (replace) capalar.maxByOrNull { it.updatedAt } else null)
         }
     }
 
@@ -353,7 +362,7 @@ class VaultRepository(
      * @return yazılan kayıt sayısı; çıpa sayılmaz (kullanıcı onu listede görmez)
      */
     suspend fun replaceAll(entries: List<DecryptedEntry>, key: SecretKey, tagDefs: Map<String, TagDef> = emptyMap()): Int {
-        val (kayitlar, capa) = capayiAyir(entries)
+        val (kayitlar, capa) = capayiAyir(entries, replace = true)
         if (kayitlar.isEmpty()) return 0
         val resolve = tagNameResolver(kayitlar, tagDefs, key)
         val hazir = (kayitlar + listOfNotNull(capa)).map { it.toEntity(key, resolve(it)) }
@@ -372,29 +381,20 @@ class VaultRepository(
     /**
      * İçe aktarma: yedektekileri mevcut kayıtların yanına ekler.
      *
-     * Çıpa eklenmez, yerine yazılır: kasadakinden yeniyse onun yerine geçer,
-     * değilse alınmaz. Eskiden ikinci bir çıpa satırı açılıyor, çıpa ekranı
-     * eskisini göstermeye devam ediyordu. Çıpadan başka kayıt yoksa zarf
-     * boştur ([replaceAll] ile aynı kural).
+     * Çıpaya dokunmaz: zarftaki çıpa alınmaz, kasadaki olduğu gibi kalır
+     * (gerekçe [capayiAyir]'da). Aktarım sihirbazı, QR, yapıştırma ve
+     * dosyadan ekleme bu yoldan geçer. Yedeği yeni telefona ekleme kipinde
+     * dönen kullanıcı çıpayı çıpa ekranından yeniden girer; çıpa sır değil.
+     * Çıpadan başka kayıt yoksa zarf boştur ([replaceAll] ile aynı kural).
      *
-     * @return eklenen kayıt sayısı; çıpa sayılmaz
+     * @return eklenen kayıt sayısı
      */
     suspend fun addAll(entries: List<DecryptedEntry>, key: SecretKey, tagDefs: Map<String, TagDef> = emptyMap()): Int {
-        val (kayitlar, capa) = capayiAyir(entries)
+        val (kayitlar, _) = capayiAyir(entries, replace = false)
         if (kayitlar.isEmpty()) return 0
         val resolve = tagNameResolver(kayitlar, tagDefs, key)
         val hazir = kayitlar.map { it.toEntity(key, resolve(it)) }
-        val capaSatiri = capa?.toEntity(key, emptyList())
-        db.withTransaction {
-            dao.insertAll(hazir)
-            if (capaSatiri != null) {
-                val mevcut = dao.getAnchor()
-                when {
-                    mevcut == null -> dao.insert(capaSatiri)
-                    capaSatiri.updatedAt >= mevcut.updatedAt -> dao.update(capaSatiri.copy(id = mevcut.id))
-                }
-            }
-        }
+        db.withTransaction { dao.insertAll(hazir) }
         return kayitlar.size
     }
 

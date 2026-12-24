@@ -6,6 +6,7 @@ import com.afgover.vault.core.Crypto
 import com.afgover.vault.core.KeyManager
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -13,7 +14,9 @@ import org.junit.runner.RunWith
 /**
  * İçe aktarmada araç çıpası, Room üzerinden (ikinci tur denetim). Yalnız çıpa
  * taşıyan yedek "tümünü değiştir" ile kasayı boşaltıyordu; "ekle" ikinci bir
- * çıpa satırı açıyordu; bildirilen sayı çıpayı da sayıyordu. iOS'taki
+ * çıpa satırı açıyordu; bildirilen sayı çıpayı da sayıyordu. Ekleme kipi
+ * çıpayı değiştirebiliyordu: değiştirilmiş bir aktar.html kendi özetini
+ * çıpa yapabilirdi. Artık çıpayı yalnız "tümünü değiştir" getirir. iOS'taki
  * `VaultStoreTests` ile aynı kurallar.
  *
  * Test uygulamasının kendi veritabanını kullanır: her test tabloları boşaltır.
@@ -47,18 +50,26 @@ class CipaIceAktarmaCihazTest {
     }
 
     @Test
-    fun ekleIkinciCipaAcmazEnYenisiKalir() = runBlocking {
-        assertEquals(1, repo.addAll(listOf(kayit("a"), capa("ilk", 10)), key))
-        assertEquals(1, repo.addAll(listOf(kayit("b"), capa("yeni", 20)), key))
-        assertEquals(1, repo.addAll(listOf(kayit("c"), capa("eski", 5)), key))
+    fun eklemeKipiCipayaDokunmaz() = runBlocking {
+        repo.saveAnchor("kasadaki", key)
+        // Değiştirilmiş bir aracın zarfı: gerçek kayıt + ileri tarihli çıpa.
+        assertEquals(1, repo.addAll(listOf(kayit("a"), capa("sahte", Long.MAX_VALUE)), key))
         val capalar = repo.getAllDecrypted(key).filter { it.anchor }
-        assertEquals(listOf("yeni"), capalar.map { it.data.notes })
-        assertEquals("yeni", repo.getAnchorDecrypted(key)?.data?.notes)
+        assertEquals(listOf("kasadaki"), capalar.map { it.data.notes })
+        assertEquals("kasadaki", repo.getAnchorDecrypted(key)?.data?.notes)
+        assertEquals(listOf("a"), repo.getAllDecrypted(key).filter { !it.anchor }.map { it.title })
+    }
+
+    @Test
+    fun cipasizKasayaEklemeCipaKurmaz() = runBlocking {
+        assertEquals(1, repo.addAll(listOf(kayit("a"), capa("sahte", 10)), key))
+        assertNull(repo.getAnchorDecrypted(key))
     }
 
     @Test
     fun tumunuDegistirSayisiCipasizTekCipaKalir() = runBlocking {
-        repo.addAll(listOf(kayit("eski"), capa("kasadaki", 1)), key)
+        repo.addAll(listOf(kayit("eski")), key)
+        repo.saveAnchor("kasadaki", key)
         assertEquals(2, repo.replaceAll(listOf(kayit("x"), kayit("y"), capa("a", 3), capa("b", 9)), key))
         val hepsi = repo.getAllDecrypted(key)
         assertEquals(listOf("x", "y"), hepsi.filter { !it.anchor }.map { it.title })

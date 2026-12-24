@@ -57,7 +57,8 @@ struct VaultStoreTests {
 
     @Test func iOSYedegiAndroidinOkuduguBicimdeGeriDoner() throws {
         let k = try kasa()
-        try k.apply(try tamYedek(), replace: false)
+        // Tam geri yükleme ("tümünü değiştir") çıpayı da getirir; ekleme kipi getirmez.
+        try k.apply(try tamYedek(), replace: true)
         let (hepsi, eksik) = try k.exportable()
         #expect(eksik == 0)
         #expect(hepsi.count == 7)
@@ -67,7 +68,7 @@ struct VaultStoreTests {
         let ikinci = try VaultStore(file: dosya.deletingLastPathComponent().appendingPathComponent("ikinci.sqlite"),
                                     key: SymmetricKey(size: .bits256))
         let geri = try Backup.import(zarf, password: "yeni-yedek-parolasi")
-        try ikinci.apply(geri, replace: false)
+        try ikinci.apply(geri, replace: true)
         let a = try k.exportable().entries.map(\.title).sorted()
         let b = try ikinci.exportable().entries.map(\.title).sorted()
         #expect(a == b)
@@ -101,20 +102,44 @@ struct VaultStoreTests {
         #expect(try k.items().map(\.title) == ["Kalmalı"])
     }
 
-    @Test func kasadaEnCokBirCipaYeniOlanKalir() throws {
+    func capa(_ deger: String, _ zaman: Int64) -> DecryptedEntry {
+        var d = EntryData(); d.notes = deger
+        return DecryptedEntry(type: .note, title: "aktar.html", data: d, createdAt: zaman, updatedAt: zaman,
+                              noteKind: .parmakIzi, anchor: true)
+    }
+
+    func capalar(_ k: VaultStore) throws -> [String] {
+        try k.exportable().entries.filter(\.anchor).map(\.data.notes)
+    }
+
+    @Test func tumunuDegistirCipayiGetirirEnYenisiKalir() throws {
         let k = try kasa()
-        func capa(_ deger: String, _ zaman: Int64) -> DecryptedEntry {
-            var d = EntryData(); d.notes = deger
-            return DecryptedEntry(type: .note, title: "aktar.html", data: d, createdAt: zaman, updatedAt: zaman,
-                                  noteKind: .parmakIzi, anchor: true)
-        }
         // Her zarfta bir kayıt da var: yalnız çıpa taşıyan zarf boş sayılır.
-        try k.apply(Backup.ImportResult(entries: [kayit("1"), capa("eski", 10)], tagDefs: [:]), replace: false)
-        try k.apply(Backup.ImportResult(entries: [kayit("2"), capa("daha-eski", 5)], tagDefs: [:]), replace: false)
-        try k.apply(Backup.ImportResult(entries: [kayit("3"), capa("yeni", 20)], tagDefs: [:]), replace: false)
-        let capalar = try k.exportable().entries.filter(\.anchor)
-        #expect(capalar.count == 1)
-        #expect(capalar.first?.data.notes == "yeni")
+        #expect(try k.apply(Backup.ImportResult(entries: [kayit("x"), capa("a", 3), capa("b", 9), capa("c", 5)],
+                                                tagDefs: [:]), replace: true) == 1)
+        #expect(try capalar(k) == ["b"])
+        // Tam geri yükleme kasanın yerine geçer: çıpası da yedektekidir.
+        try k.apply(Backup.ImportResult(entries: [kayit("y"), capa("d", 1)], tagDefs: [:]), replace: true)
+        #expect(try capalar(k) == ["d"])
+    }
+
+    @Test func eklemeKipiCipayaDokunmaz() throws {
+        let k = try kasa()
+        try k.apply(Backup.ImportResult(entries: [kayit("1"), capa("kasadaki", 10)], tagDefs: [:]), replace: true)
+        // Değiştirilmiş bir aracın zarfı: gerçek kayıt + ileri tarihli çıpa.
+        #expect(try k.apply(Backup.ImportResult(entries: [kayit("2"), capa("sahte", .max)], tagDefs: [:]),
+                            replace: false) == 1)
+        #expect(try capalar(k) == ["kasadaki"])
+        #expect(Set(try k.items().map(\.title)) == ["1", "2"])
+        // Yalnız çıpa taşıyan zarf boş: hiçbir şey değişmez.
+        #expect(try k.apply(Backup.ImportResult(entries: [capa("sahte", .max)], tagDefs: [:]), replace: false) == 0)
+        #expect(try capalar(k) == ["kasadaki"])
+
+        // Çıpasız kasaya ekleme de çıpa kurmaz.
+        let bos = try VaultStore(file: dosya.deletingLastPathComponent().appendingPathComponent("cipasiz.sqlite"),
+                                 key: SymmetricKey(size: .bits256))
+        try bos.apply(Backup.ImportResult(entries: [kayit("a"), capa("sahte", 10)], tagDefs: [:]), replace: false)
+        #expect(try capalar(bos).isEmpty)
     }
 
     @Test func etiketAdiBuyukKucukHarfGozetmedenEslesir() throws {
@@ -244,8 +269,9 @@ extension VaultStoreTests {
                                   noteKind: .parmakIzi, anchor: true)
         }
         #expect(try k.apply(Backup.ImportResult(entries: [kayit("0"), capa(20)], tagDefs: [:]), replace: false) == 1)
-        // Eski çıpa atlanır; yeni çıpa yazılır ama o da sayılmaz.
+        // Ekleme kipi çıpayı almaz; tam geri yükleme alır. İkisi de çıpayı saymaz.
         #expect(try k.apply(Backup.ImportResult(entries: [kayit("A"), capa(5)], tagDefs: [:]), replace: false) == 1)
+        #expect(try k.exportable().entries.filter(\.anchor).isEmpty)
         #expect(try k.apply(Backup.ImportResult(entries: [kayit("B"), capa(30)], tagDefs: [:]), replace: true) == 1)
         #expect(try k.exportable().entries.filter(\.anchor).map(\.updatedAt) == [30])
     }
